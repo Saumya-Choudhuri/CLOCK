@@ -30,8 +30,13 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  title: "Zoned",
-  description: "Premium timekeeping, focus, and analytics suite.",
+  title: "Zoned — Calm Focus, Timetable & Reminders",
+  description:
+    "Plan daily time blocks, sync 10-minute reminders to Google Calendar, and focus without noise.",
+  icons: {
+    icon: [{ url: "/zoned-logo.svg", type: "image/svg+xml" }],
+    apple: "/zoned-logo.svg",
+  },
 };
 
 export default function RootLayout({

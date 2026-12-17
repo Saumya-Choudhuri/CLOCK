@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
 import { useAuthModal } from "@/app/context/AuthModalContext";
 import { UserHeader } from "@/app/components/UserHeader";
+import { ZonedLogo } from "@/app/components/ZonedLogo";
 import { startRazorpayCheckout, loadRazorpayScript } from "@/app/utils/razorpayCheckout";
 
 const processSteps = [
@@ -104,13 +104,23 @@ export default function LandingPage() {
         currency: checkoutData.currency,
         order_id: checkoutData.orderId,
         name: "Zoned",
-        description: `Premium Pro - ${billingCycle === "monthly" ? "Monthly" : "Annual"}`,
-        handler: function (response: any) {
-          window.location.href = "/billing/success";
+        image: "/zoned-logo.svg",
+        description: `Monthly Pro - ${billingCycle === "monthly" ? "Monthly" : "Annual"}`,
+        handler: function (response: {
+          razorpay_payment_id?: string;
+          razorpay_order_id?: string;
+          razorpay_signature?: string;
+        }) {
+          const params = new URLSearchParams({
+            razorpay_payment_id: response?.razorpay_payment_id || "",
+            razorpay_order_id: response?.razorpay_order_id || checkoutData.orderId,
+            razorpay_signature: response?.razorpay_signature || "",
+          });
+          window.location.href = `/billing/success?${params.toString()}`;
         },
         modal: {
           ondismiss: function () {
-            console.log("Payment cancelled");
+            // User dismissed checkout modal
           },
         },
       };
@@ -118,15 +128,16 @@ export default function LandingPage() {
       if (!window.Razorpay) {
         const loaded = await loadRazorpayScript();
         if (!loaded || !window.Razorpay) {
-          alert("Failed to load Razorpay checkout portal. This is typically caused by an ad-blocker (such as uBlock Origin, Brave Shields, or AdBlock) blocking payment scripts, or network issues. Please temporarily disable your ad-blocker and refresh the page to complete your upgrade.");
+          alert("Unable to load Razorpay checkout. Please check if an ad-blocker is blocking checkout.razorpay.com and try again.");
           return;
         }
       }
 
-      const razorpay = new window.Razorpay(options);
+      const RazorpayCtor = window.Razorpay;
+      if (!RazorpayCtor) return;
+      const razorpay = new RazorpayCtor(options);
       razorpay.open();
-    } catch (error) {
-      console.error("Checkout error:", error);
+    } catch {
       alert("Failed to start checkout. Please try again.");
     }
   };
@@ -163,10 +174,10 @@ export default function LandingPage() {
       <nav className="fixed top-0 w-full z-50 glass-nav border-b border-zon-dark/5 bg-zon-surface/90">
         <div className="flex justify-between items-center h-20 px-6 md:px-10 max-w-[1440px] mx-auto">
           <div className="flex items-center gap-12">
-            <button onClick={handleGoToClock} className="flex items-center gap-2 group hover:opacity-80 transition-opacity">
-              <span className="text-2xl font-extrabold tracking-tight text-zon-dark flex items-center gap-1.5">
+            <button onClick={handleGoToClock} className="flex items-center gap-2 group hover:opacity-80 transition-opacity cursor-pointer">
+              <span className="text-2xl font-extrabold tracking-tight text-zon-dark flex items-center gap-2">
+                <ZonedLogo size={24} />
                 <span>Zoned</span>
-                <span className="h-2 w-2 rounded-full bg-zon-lime animate-pulse"></span>
               </span>
             </button>
 
@@ -451,7 +462,7 @@ export default function LandingPage() {
                   }`}
                 >
                   <p className={`text-base sm:text-lg mb-8 leading-relaxed font-light ${isDark ? "text-white/90" : "text-zon-dark/95"}`}>
-                    "{item.quote}"
+                    &ldquo;{item.quote}&rdquo;
                   </p>
                   <div className="flex items-center gap-4 border-t pt-6 border-zon-dark/5">
                     <div className={`w-11 h-11 rounded-full flex items-center justify-center font-bold text-xs ${
@@ -621,7 +632,10 @@ export default function LandingPage() {
         <div className="max-w-[1440px] mx-auto px-6 md:px-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-10 md:gap-8 mb-16">
             <div className="col-span-2 md:col-span-1 space-y-4">
-              <span className="text-xl sm:text-2xl font-extrabold text-zon-dark block tracking-tight">Zoned</span>
+              <span className="text-xl sm:text-2xl font-extrabold text-zon-dark inline-flex items-center gap-2 tracking-tight">
+                <ZonedLogo size={22} />
+                <span>Zoned</span>
+              </span>
               <p className="text-zon-on-variant/70 text-xs sm:text-sm max-w-[220px] leading-relaxed">
                 Precision with Soul. Redefining human productivity.
               </p>

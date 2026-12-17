@@ -665,3 +665,433 @@ body[data-theme="dark"] .time-glow {
     padding: 0 16px;
   }
 }
+
+/* ==========================================================================
+   Apple Human Interface Design System & Motion (Zoned Workspace)
+   ========================================================================== */
+
+:root {
+  --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+  --apple-bg: #f5f5f7;
+  --apple-bg-elevated: #ffffff;
+  --apple-bg-secondary: #e8e8ed;
+  --apple-bg-fill: rgba(118, 118, 128, 0.10);
+  --apple-bg-glass: rgba(251, 251, 253, 0.80);
+  --apple-bg-glass-card: rgba(255, 255, 255, 0.86);
+  --apple-ink: #1d1d1f;
+  --apple-ink-secondary: #6e6e73;
+  --apple-ink-tertiary: #86868b;
+  --apple-hairline: rgba(0, 0, 0, 0.08);
+  --apple-hairline-strong: rgba(0, 0, 0, 0.14);
+  --apple-blue: #0071e3;
+  --apple-blue-hover: #0077ed;
+  --apple-blue-soft: rgba(0, 113, 227, 0.10);
+  --apple-green: #34c759;
+  --apple-red: #ff3b30;
+  --apple-seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  --apple-popover-shadow: 0 18px 44px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --apple-notif-shadow: 0 22px 54px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+}
+
+:root[data-theme="dark"],
+.apple-app[data-mode="dark"] {
+  --apple-bg: #000000;
+  --apple-bg-elevated: #1c1c1e;
+  --apple-bg-secondary: #2c2c2e;
+  --apple-bg-fill: rgba(118, 118, 128, 0.24);
+  --apple-bg-glass: rgba(22, 22, 23, 0.78);
+  --apple-bg-glass-card: rgba(34, 34, 36, 0.86);
+  --apple-ink: #f5f5f7;
+  --apple-ink-secondary: #98989d;
+  --apple-ink-tertiary: #636366;
+  --apple-hairline: rgba(255, 255, 255, 0.11);
+  --apple-hairline-strong: rgba(255, 255, 255, 0.18);
+  --apple-blue: #0a84ff;
+  --apple-blue-hover: #409cff;
+  --apple-blue-soft: rgba(10, 132, 255, 0.16);
+  --apple-green: #30d158;
+  --apple-red: #ff453a;
+  --apple-seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  --apple-popover-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+  --apple-notif-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 0 0.5px rgba(255, 255, 255, 0.15);
+}
+
+body:has(.apple-app)::before,
+body:has(.apple-app)::after {
+  display: none;
+}
+
+.apple-app,
+.apple-sheet-wrap {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.apple-app h1,
+.apple-app h2,
+.apple-app h3,
+.apple-sheet-wrap h1,
+.apple-sheet-wrap h2,
+.apple-sheet-wrap h3 {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+}
+
+.sf-display {
+  letter-spacing: -0.028em;
+}
+
+.glass-bar {
+  background: var(--apple-bg-glass);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+}
+
+.glass-surface {
+  background: var(--apple-bg-glass-card);
+  backdrop-filter: saturate(180%) blur(28px);
+  -webkit-backdrop-filter: saturate(180%) blur(28px);
+}
+
+.clock-style-sf {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+  font-weight: 300;
+  letter-spacing: -0.045em;
+}
+
+.clock-style-bold {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.clock-style-mono {
+  font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+
+.clock-style-serif {
+  font-family: "New York", ui-serif, Georgia, Cambria, serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+/* Native iOS Toggle Switch */
+.ios-switch {
+  position: relative;
+  width: 42px;
+  height: 25px;
+  border-radius: 9999px;
+  transition: background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ios-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 21px;
+  height: 21px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ios-switch[data-on="true"]::after {
+  transform: translateX(17px);
+}
+
+/* Zen Focus Mode */
+.zen-active .zen-fade {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.zen-active.zen-awake .zen-fade {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Schedule Row Hover Actions */
+@media (hover: hover) {
+  .task-row .row-secondary {
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+  .task-row:hover .row-secondary,
+  .task-row:focus-within .row-secondary {
+    opacity: 1;
+  }
+}
+
+.apple-app input:focus-visible,
+.apple-app button:focus-visible,
+.apple-app select:focus-visible,
+.apple-app a:focus-visible {
+  outline: 2px solid var(--apple-blue);
+  outline-offset: 2px;
+}
+
+.apple-app input[type="time"]::-webkit-calendar-picker-indicator {
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+.apple-app[data-mode="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+/* Motion Keyframes */
+@keyframes appleRise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+@keyframes heroIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+    filter: blur(8px);
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(-6px);
+  }
+}
+
+@keyframes notifSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(44px) scale(0.98);
+  }
+}
+
+@keyframes sheetDown {
+  to {
+    opacity: 0;
+    transform: translateY(34px) scale(0.98);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes barGrow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes fillX {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes toastRise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.96);
+  }
+}
+
+@keyframes cardSwap {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* Staggered Section Entrances (fill-mode backwards preserves Zen opacity:0) */
+.view-enter > *,
+.view-enter .focus-stage-inner > * {
+  animation: appleRise 0.75s var(--ease-apple) backwards;
+}
+
+.view-enter > *:nth-child(1),
+.view-enter .focus-stage-inner > *:nth-child(1) {
+  animation-delay: 0s;
+}
+.view-enter > *:nth-child(2),
+.view-enter .focus-stage-inner > *:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.view-enter > *:nth-child(3),
+.view-enter .focus-stage-inner > *:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.view-enter > *:nth-child(4),
+.view-enter .focus-stage-inner > *:nth-child(4) {
+  animation-delay: 0.18s;
+}
+.view-enter > *:nth-child(n + 5),
+.view-enter .focus-stage-inner > *:nth-child(n + 5) {
+  animation-delay: 0.24s;
+}
+
+.hero-digits-enter {
+  animation: heroIn 0.95s var(--ease-apple) 0.08s backwards;
+}
+
+.popover-enter {
+  transform-origin: top right;
+  animation: popIn 0.3s var(--ease-apple);
+}
+
+.notif-enter {
+  animation: notifSlide 0.34s var(--ease-apple) forwards;
+}
+
+.composer-enter {
+  animation: appleRise 0.45s var(--ease-apple);
+}
+
+.toast-enter {
+  animation: toastRise 0.42s var(--ease-apple);
+}
+
+.apple-app button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.apple-app button:not(:disabled).press:active {
+  transform: scale(0.97);
+}
+
+.task-row:hover {
+  background: var(--apple-bg-fill);
+}
+
+.row-enter {
+  animation: appleRise 0.52s var(--ease-apple) backwards;
+}
+
+.bar-grow {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: barGrow 0.85s var(--ease-apple) backwards;
+}
+
+.fill-x {
+  transform-origin: left;
+  animation: fillX 0.95s var(--ease-apple) backwards;
+}
+
+/* Sliding Navigation Indicator */
+.apple-nav-indicator {
+  position: absolute;
+  left: 0;
+  bottom: -13px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--apple-ink);
+  pointer-events: none;
+  transition: transform 0.48s var(--ease-apple), width 0.48s var(--ease-apple), opacity 0.28s ease;
+}
+
+/* Modal & Welcome Sheets */
+.apple-sheet-wrap:not(.hidden) .apple-sheet-backdrop {
+  background: rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn 0.32s ease;
+}
+
+.apple-sheet-wrap:not(.hidden) .apple-sheet-card {
+  animation: sheetUp 0.58s var(--ease-apple);
+}
+
+.apple-sheet-wrap.sheet-out .apple-sheet-backdrop {
+  animation: fadeOut 0.25s ease forwards;
+}
+
+.apple-sheet-wrap.sheet-out .apple-sheet-card {
+  animation: sheetDown 0.25s ease forwards;
+}
+
+.welcome-stagger {
+  animation: appleRise 0.65s var(--ease-apple) backwards;
+}
+
+/* Guided Spotlight Tour */
+.tour-layer-enter {
+  animation: fadeIn 0.28s ease;
+}
+
+.tour-spot {
+  position: fixed;
+  border-radius: 16px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+  transition: left 0.48s var(--ease-apple), top 0.48s var(--ease-apple),
+    width 0.48s var(--ease-apple), height 0.48s var(--ease-apple), opacity 0.28s ease;
+}
+
+.tour-spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+}
+
+.tour-card {
+  transition: top 0.48s var(--ease-apple), left 0.48s var(--ease-apple);
+}
+
+.tour-card.card-swap > * {
+  animation: cardSwap 0.36s var(--ease-apple) backwards;
+}
+
+.tour-dot {
+  display: inline-block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--apple-blue);
+  transition: width 0.32s var(--ease-apple), opacity 0.32s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apple-app *,
+  .apple-app *::before,
+  .apple-app *::after,
+  .apple-sheet-wrap *,
+  .tour-spot,
+  .tour-card {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

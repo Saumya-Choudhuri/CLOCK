@@ -8,34 +8,26 @@ interface UsernameModalProps {
   onClose: () => void;
 }
 
-const getErrorMessage = (error: unknown, fallback: string) =>
-  error instanceof Error ? error.message : fallback;
+const USERNAME_RE = /^[a-zA-Z0-9_-]{3,24}$/;
 
 export function UsernameModal({ isOpen, onClose }: UsernameModalProps) {
   const { createUserProfile } = useAuth();
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [available, setAvailable] = useState<boolean | null>(null);
 
   if (!isOpen) return null;
 
-  const checkUsername = async () => {
-    if (!username.trim()) {
-      setError("Username cannot be empty");
-      setAvailable(null);
+  const handleSave = async () => {
+    const trimmed = username.trim();
+    if (!trimmed) {
+      setError("Please enter a username.");
       return;
     }
-
-    if (username.length < 3) {
-      setError("Username must be at least 3 characters");
-      setAvailable(null);
-      return;
-    }
-
-    if (!/^[a-zA-Z0-9_-]+$/.test(username)) {
-      setError("Username can only contain letters, numbers, underscore, and dash");
-      setAvailable(null);
+    if (!USERNAME_RE.test(trimmed)) {
+      setError(
+        "Use 3–24 characters with letters, numbers, underscores, or hyphens."
+      );
       return;
     }
 
@@ -43,142 +35,120 @@ export function UsernameModal({ isOpen, onClose }: UsernameModalProps) {
     setError("");
 
     try {
-      // Check if username is taken (from localStorage for now)
-      const takenUsernames = JSON.parse(
-        localStorage.getItem("taken_usernames") || "[]"
-      );
-
-      if (takenUsernames.includes(username.toLowerCase())) {
-        setError("This username is already taken");
-        setAvailable(false);
-      } else {
-        setError("");
-        setAvailable(true);
+      let taken: string[] = [];
+      try {
+        const raw = window.localStorage.getItem("taken_usernames");
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) taken = parsed;
+      } catch {
+        taken = [];
       }
-    } catch {
-      setError("Error checking username availability");
-      setAvailable(false);
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  const handleCreateProfile = async () => {
-    if (!username.trim()) {
-      setError("Username cannot be empty");
-      return;
-    }
+      if (taken.includes(trimmed.toLowerCase())) {
+        setError("That username is already taken on this device.");
+        setLoading(false);
+        return;
+      }
 
-    if (username.length < 3) {
-      setError("Username must be at least 3 characters");
-      return;
-    }
-
-    if (!/^[a-zA-Z0-9_-]+$/.test(username)) {
-      setError("Username can only contain letters, numbers, underscore, and dash");
-      return;
-    }
-
-    // If we haven't checked availability yet, check it first
-    if (available !== true) {
-      await checkUsername();
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-
-    try {
-      // Mark username as taken
-      const takenUsernames = JSON.parse(
-        localStorage.getItem("taken_usernames") || "[]"
-      );
-      takenUsernames.push(username.toLowerCase());
-      localStorage.setItem("taken_usernames", JSON.stringify(takenUsernames));
-
-      // Create user profile with username
-      await createUserProfile({ username });
+      const nextTaken = [...taken, trimmed.toLowerCase()].slice(-200);
+      window.localStorage.setItem("taken_usernames", JSON.stringify(nextTaken));
+      await createUserProfile({ username: trimmed });
       onClose();
-    } catch (error: unknown) {
-      setError(getErrorMessage(error, "Failed to create profile"));
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to save username.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center modal-backdrop">
-      <div className="premium-panel w-full max-w-md mx-4 p-8">
-        <div className="mb-6">
-          <h2 className="text-2xl font-display title-glow text-[color:var(--foreground)] mb-2">
-            Choose Your Username
+    <div
+      className="apple-sheet-wrap fixed inset-0 z-[65] flex items-end sm:items-center justify-center p-0 sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="username-modal-title"
+    >
+      <div className="apple-sheet-backdrop absolute inset-0" onClick={onClose} />
+      <div
+        className="apple-sheet-card relative w-full sm:max-w-[392px] rounded-t-[26px] sm:rounded-[24px] p-6 sm:p-7 space-y-4"
+        style={{
+          background: "var(--apple-bg-elevated, #ffffff)",
+          color: "var(--apple-ink, #1d1d1f)",
+          boxShadow:
+            "0 24px 60px rgba(0, 0, 0, 0.22), 0 0 0 0.5px rgba(0, 0, 0, 0.08)",
+        }}
+      >
+        <div className="space-y-1">
+          <h2
+            id="username-modal-title"
+            className="text-[20px] font-semibold tracking-[-0.02em]"
+          >
+            Choose a handle
           </h2>
-          <p className="text-sm text-[color:var(--muted)]">
-            Pick a unique username to identify your account. You can create multiple usernames under the same email.
+          <p
+            className="text-[13px]"
+            style={{ color: "var(--apple-ink-secondary, #6e6e73)" }}
+          >
+            Shown in your Zoned profile. You can skip and use your Google name.
           </p>
         </div>
 
-        <div className="space-y-4">
-          <div>
-            <label className="block text-xs uppercase tracking-[0.24em] text-[color:var(--muted)] mb-2">
-              Username
-            </label>
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => {
-                setUsername(e.target.value);
-                setAvailable(null);
-              }}
-              placeholder="my_username"
-              className="input-premium w-full"
-            />
-          </div>
-
-          {available === true && (
-            <div className="rounded-xl border border-[rgba(124,196,196,0.35)] bg-[rgba(124,196,196,0.12)] px-4 py-3 text-xs text-[color:var(--foreground)]">
-              ✅ Username available!
-            </div>
-          )}
-
-          {available === false && error && (
-            <div className="rounded-xl border border-[rgba(224,122,95,0.35)] bg-[rgba(224,122,95,0.12)] px-4 py-3 text-xs text-[color:var(--foreground)]">
-              {error}
-            </div>
-          )}
-
-          {error && available !== true && available !== false && (
-            <div className="rounded-xl border border-[rgba(224,122,95,0.35)] bg-[rgba(224,122,95,0.12)] px-4 py-3 text-xs text-[color:var(--foreground)]">
-              {error}
-            </div>
-          )}
-
-          <div className="text-xs text-[color:var(--muted)]">
-            <p>✓ 3-20 characters</p>
-            <p>✓ Letters, numbers, underscore (-), dash (_)</p>
-          </div>
+        <div>
+          <input
+            type="text"
+            value={username}
+            maxLength={24}
+            onChange={(e) => {
+              setUsername(e.target.value);
+              setError("");
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") void handleSave();
+            }}
+            placeholder="saumya"
+            className="w-full rounded-xl px-3.5 py-2.5 text-[15px] font-medium focus:outline-none"
+            style={{
+              background: "var(--apple-bg-fill, rgba(118,118,128,0.10))",
+              color: "var(--apple-ink, #1d1d1f)",
+            }}
+          />
         </div>
 
-        <div className="flex gap-3 mt-6">
+        {error && (
+          <div
+            className="rounded-xl px-3.5 py-2 text-[12px]"
+            style={{
+              background: "rgba(255, 59, 48, 0.10)",
+              color: "var(--apple-red, #ff3b30)",
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        <div className="flex items-center gap-2.5 pt-1">
           <button
+            type="button"
             onClick={onClose}
             disabled={loading}
-            className="btn btn-outline flex-1 py-2 text-[0.7rem] uppercase tracking-[0.26em]"
+            className="flex-1 py-2.5 rounded-[12px] text-[14px] font-medium cursor-pointer hover:opacity-75"
+            style={{
+              background: "var(--apple-bg-fill, rgba(118,118,128,0.10))",
+              color: "var(--apple-ink-secondary, #6e6e73)",
+            }}
           >
-            Cancel
+            Skip
           </button>
           <button
-            onClick={handleCreateProfile}
-            disabled={loading || !username.trim() || username.length < 3}
-            className="btn btn-primary flex-1 py-3 text-[0.7rem] uppercase tracking-[0.26em]"
+            type="button"
+            onClick={handleSave}
+            disabled={loading || username.trim().length < 3}
+            className="press flex-1 py-2.5 rounded-[12px] text-[14px] font-semibold text-white cursor-pointer hover:opacity-90 disabled:opacity-50"
+            style={{ background: "var(--apple-blue, #0071e3)" }}
           >
-            {loading ? "Creating..." : available === true ? "Create Profile" : "Check & Create"}
+            {loading ? "Saving…" : "Continue"}
           </button>
         </div>
-
-        <p className="text-xs text-[color:var(--muted)] text-center mt-4">
-          ✓ Free 7-day trial • Multiple accounts • Same email
-        </p>
       </div>
     </div>
   );

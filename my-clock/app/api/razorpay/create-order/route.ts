@@ -3,69 +3,89 @@ import Razorpay from "razorpay";
 
 export const dynamic = "force-dynamic";
 
+const SUBSCRIPTION_AMOUNT_PAISE = 29900; // INR 299.00
+const SUBSCRIPTION_CURRENCY = "INR";
+const SAFE_UID_RE = /^[a-zA-Z0-9_:@.-]{1,128}$/;
+
 export async function POST(request: Request) {
-  // 1. Moved INSIDE the function to prevent aggressive Next.js caching
-  const RAZORPAY_KEY_ID = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-  const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET;
-
-  // 2. Safe debugging logs - check your Vercel logs after clicking the button!
-  console.log("--- RAZORPAY KEY CHECK ---");
-  console.log("Key ID (First 8 chars):", RAZORPAY_KEY_ID ? RAZORPAY_KEY_ID.substring(0, 8) : "UNDEFINED");
-  console.log("Secret Key (Length):", RAZORPAY_KEY_SECRET ? RAZORPAY_KEY_SECRET.length : "UNDEFINED");
-  console.log("--------------------------");
-
-  if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
+  if (process.env.NEXT_PUBLIC_RAZORPAY_KEY_SECRET) {
     return NextResponse.json(
-      { error: "Razorpay is not configured." },
-      { status: 500 }
+      {
+        error:
+          "Server security misconfiguration: RAZORPAY_KEY_SECRET must never be prefixed with NEXT_PUBLIC_.",
+      },
+      { status: 500, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  const keyId = (
+    process.env.RAZORPAY_KEY_ID ||
+    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
+    ""
+  ).trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+
+  if (!keyId || !keySecret) {
+    return NextResponse.json(
+      { error: "Razorpay is not configured on the server." },
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 
   const body = await request.json().catch(() => null);
-  if (!body?.uid) {
-    return NextResponse.json({ error: "Missing user id." }, { status: 400 });
+  const rawUid = typeof body?.uid === "string" ? body.uid.trim() : "";
+
+  if (!rawUid || !SAFE_UID_RE.test(rawUid)) {
+    return NextResponse.json(
+      { error: "Invalid or missing user identifier." },
+      { status: 400, headers: { "Cache-Control": "no-store" } }
+    );
   }
 
+  const safeEmail =
+    typeof body?.email === "string" ? body.email.trim().slice(0, 254) : "";
+  const safeUsername =
+    typeof body?.username === "string" ? body.username.trim().slice(0, 64) : "";
+
   const razorpay = new Razorpay({
-    key_id: RAZORPAY_KEY_ID,
-    key_secret: RAZORPAY_KEY_SECRET,
+    key_id: keyId,
+    key_secret: keySecret,
   });
 
   try {
     const order = await razorpay.orders.create({
-      amount: 29900, // INR 299 in paise
-      currency: "INR",
-      receipt: `rcpt_${body.uid.substring(0, 15)}-${Date.now()}`,
+      amount: SUBSCRIPTION_AMOUNT_PAISE,
+      currency: SUBSCRIPTION_CURRENCY,
+      receipt: `rcpt_${rawUid.slice(0, 15)}_${Date.now()}`,
       notes: {
-        uid: body.uid,
-        email: body.email || "",
-        username: body.username || "",
+        uid: rawUid,
+        email: safeEmail,
+        username: safeUsername,
       },
     });
 
-    if (!order.id) {
+    if (!order?.id) {
       return NextResponse.json(
         { error: "Razorpay order creation failed." },
-        { status: 500 }
+        { status: 500, headers: { "Cache-Control": "no-store" } }
       );
     }
 
-    return NextResponse.json({
-      orderId: order.id,
-      keyId: RAZORPAY_KEY_ID,
-      amount: 29900,
-      currency: "INR",
-      userEmail: body.email || "",
-      userName: body.username || "",
-    });
-  } catch (error: unknown) {
-    console.error("Razorpay create order error:", error);
+    return NextResponse.json(
+      {
+        orderId: order.id,
+        keyId,
+        amount: SUBSCRIPTION_AMOUNT_PAISE,
+        currency: SUBSCRIPTION_CURRENCY,
+        userEmail: safeEmail,
+        userName: safeUsername,
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch {
     return NextResponse.json(
       { error: "Unable to create Razorpay order." },
-      { status: 500 }
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 }
-
-
-
