@@ -4,65 +4,120 @@ import Razorpay from "razorpay";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(request: Request) {
-  const RAZORPAY_KEY_ID = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-  const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET;
+const SUBSCRIPTION_AMOUNT_PAISE = 29900;
+const SUBSCRIPTION_CURRENCY = "INR";
+const ORDER_ID_RE = /^order_[a-zA-Z0-9]{6,64}$/;
+const PAYMENT_ID_RE = /^pay_[a-zA-Z0-9]{6,64}$/;
+const HEX_SHA256_RE = /^[a-fA-F0-9]{64}$/;
 
-  if (!RAZORPAY_KEY_SECRET) {
+export async function POST(request: Request) {
+  if (process.env.NEXT_PUBLIC_RAZORPAY_KEY_SECRET) {
     return NextResponse.json(
-      { error: "Razorpay is not configured." },
-      { status: 500 }
+      {
+        error:
+          "Server security misconfiguration: RAZORPAY_KEY_SECRET must never be prefixed with NEXT_PUBLIC_.",
+        paid: false,
+      },
+      { status: 500, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  const keyId = (
+    process.env.RAZORPAY_KEY_ID ||
+    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
+    ""
+  ).trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+
+  if (!keyId || !keySecret) {
+    return NextResponse.json(
+      { error: "Razorpay is not configured on the server.", paid: false },
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 
   const body = await request.json().catch(() => null);
-  if (!body?.razorpay_payment_id || !body?.razorpay_order_id || !body?.razorpay_signature) {
+  const paymentId =
+    typeof body?.razorpay_payment_id === "string"
+      ? body.razorpay_payment_id.trim()
+      : "";
+  const orderId =
+    typeof body?.razorpay_order_id === "string"
+      ? body.razorpay_order_id.trim()
+      : "";
+  const signature =
+    typeof body?.razorpay_signature === "string"
+      ? body.razorpay_signature.trim()
+      : "";
+
+  if (!paymentId || !orderId || !signature) {
     return NextResponse.json(
-      { error: "Missing payment details." },
-      { status: 400 }
+      { error: "Missing payment verification details.", paid: false },
+      { status: 400, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  if (
+    !PAYMENT_ID_RE.test(paymentId) ||
+    !ORDER_ID_RE.test(orderId) ||
+    !HEX_SHA256_RE.test(signature)
+  ) {
+    return NextResponse.json(
+      { error: "Invalid payment verification payload.", paid: false },
+      { status: 400, headers: { "Cache-Control": "no-store" } }
     );
   }
 
   try {
-    // Verify signature
-    const hmac = crypto.createHmac("sha256", RAZORPAY_KEY_SECRET);
-    hmac.update(`${body.razorpay_order_id}|${body.razorpay_payment_id}`);
-    const generated_signature = hmac.digest("hex");
+    const generatedSignature = crypto
+      .createHmac("sha256", keySecret)
+      .update(`${orderId}|${paymentId}`)
+      .digest("hex");
 
-    const isSignatureValid = generated_signature === body.razorpay_signature;
+    const expectedBuf = Buffer.from(generatedSignature, "hex");
+    const actualBuf = Buffer.from(signature.toLowerCase(), "hex");
+    const isSignatureValid =
+      expectedBuf.length === actualBuf.length &&
+      crypto.timingSafeEqual(expectedBuf, actualBuf);
+
     if (!isSignatureValid) {
       return NextResponse.json(
         { error: "Invalid payment signature.", paid: false },
-        { status: 400 }
+        { status: 400, headers: { "Cache-Control": "no-store" } }
       );
     }
 
-    // Optionally fetch payment details from Razorpay to double-check
-    if (RAZORPAY_KEY_ID) {
-      const razorpay = new Razorpay({
-        key_id: RAZORPAY_KEY_ID,
-        key_secret: RAZORPAY_KEY_SECRET,
-      });
+    const razorpay = new Razorpay({
+      key_id: keyId,
+      key_secret: keySecret,
+    });
 
-      const payment = await razorpay.payments.fetch(body.razorpay_payment_id);
-      if (payment.status !== "captured") {
-        return NextResponse.json(
-          { error: "Payment not captured.", paid: false },
-          { status: 400 }
-        );
-      }
+    const payment = await razorpay.payments.fetch(paymentId);
+    const validStatus =
+      payment.status === "captured" || payment.status === "authorized";
+    const validOrder = payment.order_id === orderId;
+    const validAmount = Number(payment.amount) === SUBSCRIPTION_AMOUNT_PAISE;
+    const validCurrency = payment.currency === SUBSCRIPTION_CURRENCY;
+
+    if (!validStatus || !validOrder || !validAmount || !validCurrency) {
+      return NextResponse.json(
+        { error: "Payment status or order amount mismatch.", paid: false },
+        { status: 400, headers: { "Cache-Control": "no-store" } }
+      );
     }
 
-    return NextResponse.json({
-      paid: true,
-      orderId: body.razorpay_order_id,
-      paymentId: body.razorpay_payment_id,
-    });
-  } catch (error: unknown) {
-    console.error("Razorpay verify payment error:", error);
+    return NextResponse.json(
+      {
+        paid: true,
+        orderId,
+        paymentId,
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch {
     return NextResponse.json(
       { error: "Unable to verify Razorpay payment.", paid: false },
-      { status: 500 }
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 }

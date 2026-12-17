@@ -4,19 +4,33 @@ import Link from "next/link";
 
 export default function BillingCancelPage() {
   return (
-    <main className="min-h-screen premium-bg text-[color:var(--foreground)]">
-      <div className="ambient-orbs" aria-hidden="true" />
-      <div className="app-shell py-16">
-        <div className="max-w-xl mx-auto premium-panel p-8 text-center">
-          <h1 className="text-3xl font-display title-glow mb-3">Payment Canceled</h1>
-          <p className="text-sm text-[color:var(--muted)] mb-6">
-            Your Stripe checkout was canceled. You can try again anytime.
-          </p>
+    <main
+      className="apple-app min-h-screen flex items-center justify-center px-6 py-16"
+      style={{ background: "var(--apple-bg, #f5f5f7)", color: "var(--apple-ink, #1d1d1f)" }}
+    >
+      <div
+        className="w-full max-w-md rounded-[24px] p-8 text-center space-y-4"
+        style={{
+          background: "var(--apple-bg-elevated, #ffffff)",
+          boxShadow: "0 18px 44px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.08)",
+        }}
+      >
+        <h1 className="text-[24px] font-semibold tracking-[-0.025em]">
+          Checkout Canceled
+        </h1>
+        <p
+          className="text-[14px] leading-relaxed"
+          style={{ color: "var(--apple-ink-secondary, #6e6e73)" }}
+        >
+          Your Razorpay checkout was canceled and no charge was made. You can try again anytime.
+        </p>
+        <div className="pt-2">
           <Link
             href="/"
-            className="btn btn-outline inline-flex px-6 py-3 text-[0.7rem] uppercase tracking-[0.28em]"
+            className="inline-flex items-center justify-center px-6 py-2.5 rounded-full text-[14px] font-semibold text-white transition-opacity hover:opacity-90"
+            style={{ background: "var(--apple-blue, #0071e3)" }}
           >
-            Return Home
+            Return to Zoned
           </Link>
         </div>
       </div>

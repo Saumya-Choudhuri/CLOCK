@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
 import { useAuthModal } from "@/app/context/AuthModalContext";
 import { UserHeader } from "@/app/components/UserHeader";
+import { ZonedLogo } from "@/app/components/ZonedLogo";
 
 const processSteps = [
   {
@@ -110,10 +111,10 @@ export default function LandingPage() {
       <nav className="fixed top-0 w-full z-50 glass-nav border-b border-zon-dark/5 bg-zon-surface/90">
         <div className="flex justify-between items-center h-20 px-6 md:px-10 max-w-[1440px] mx-auto w-full">
           <div className="flex items-center gap-12">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="text-2xl font-extrabold tracking-tighter text-zon-dark flex items-center gap-1.5">
+            <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+              <span className="text-2xl font-extrabold tracking-tighter text-zon-dark flex items-center gap-2">
+                <ZonedLogo size={24} />
                 <span>Zoned</span>
-                <span className="h-2 w-2 rounded-full bg-zon-lime animate-pulse"></span>
               </span>
             </Link>
 
@@ -376,7 +377,7 @@ export default function LandingPage() {
                   }`}
                 >
                   <p className={`text-base sm:text-lg mb-8 leading-relaxed font-light ${isDark ? "text-white/90" : "text-zon-dark/95"}`}>
-                    "{item.quote}"
+                    &ldquo;{item.quote}&rdquo;
                   </p>
                   <div className="flex items-center gap-4 border-t pt-6 border-zon-dark/5">
                     <div className={`w-11 h-11 rounded-full flex items-center justify-center font-bold text-xs ${
@@ -537,7 +538,10 @@ export default function LandingPage() {
         <div className="max-w-[1440px] mx-auto px-6 md:px-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-10 md:gap-8 mb-16">
             <div className="col-span-2 md:col-span-1 space-y-4">
-              <span className="text-xl sm:text-2xl font-extrabold text-zon-dark block tracking-tighter">Zoned</span>
+              <span className="text-xl sm:text-2xl font-extrabold text-zon-dark inline-flex items-center gap-2 tracking-tighter">
+                <ZonedLogo size={22} />
+                <span>Zoned</span>
+              </span>
               <p className="text-zon-on-variant/70 text-xs sm:text-sm max-w-[220px] leading-relaxed">
                 Precision with Soul. Redefining human productivity.
               </p>
