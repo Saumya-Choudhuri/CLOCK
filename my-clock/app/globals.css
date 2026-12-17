@@ -676,8 +676,8 @@ body[data-theme="dark"] .time-glow {
   --apple-bg-elevated: #ffffff;
   --apple-bg-secondary: #e8e8ed;
   --apple-bg-fill: rgba(118, 118, 128, 0.10);
-  --apple-bg-glass: rgba(251, 251, 253, 0.80);
-  --apple-bg-glass-card: rgba(255, 255, 255, 0.86);
+  --apple-bg-glass: rgba(249, 249, 251, 0.90);
+  --apple-bg-glass-card: rgba(255, 255, 255, 0.96);
   --apple-ink: #1d1d1f;
   --apple-ink-secondary: #6e6e73;
   --apple-ink-tertiary: #86868b;
@@ -689,8 +689,8 @@ body[data-theme="dark"] .time-glow {
   --apple-green: #34c759;
   --apple-red: #ff3b30;
   --apple-seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
-  --apple-popover-shadow: 0 18px 44px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
-  --apple-notif-shadow: 0 22px 54px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --apple-popover-shadow: 0 18px 44px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.09);
+  --apple-notif-shadow: 0 22px 54px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(0, 0, 0, 0.09);
 }
 
 :root[data-theme="dark"],
@@ -699,8 +699,8 @@ body[data-theme="dark"] .time-glow {
   --apple-bg-elevated: #1c1c1e;
   --apple-bg-secondary: #2c2c2e;
   --apple-bg-fill: rgba(118, 118, 128, 0.24);
-  --apple-bg-glass: rgba(22, 22, 23, 0.78);
-  --apple-bg-glass-card: rgba(34, 34, 36, 0.86);
+  --apple-bg-glass: rgba(20, 20, 22, 0.90);
+  --apple-bg-glass-card: rgba(30, 30, 33, 0.96);
   --apple-ink: #f5f5f7;
   --apple-ink-secondary: #98989d;
   --apple-ink-tertiary: #636366;
@@ -712,8 +712,8 @@ body[data-theme="dark"] .time-glow {
   --apple-green: #30d158;
   --apple-red: #ff453a;
   --apple-seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
-  --apple-popover-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
-  --apple-notif-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 0 0.5px rgba(255, 255, 255, 0.15);
+  --apple-popover-shadow: 0 22px 54px rgba(0, 0, 0, 0.68), 0 0 0 0.5px rgba(255, 255, 255, 0.15);
+  --apple-notif-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 0 0.5px rgba(255, 255, 255, 0.16);
 }
 
 body:has(.apple-app)::before,
@@ -743,14 +743,22 @@ body:has(.apple-app)::after {
 
 .glass-bar {
   background: var(--apple-bg-glass);
-  backdrop-filter: saturate(180%) blur(22px);
-  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(190%) blur(26px);
+  -webkit-backdrop-filter: saturate(190%) blur(26px);
 }
 
 .glass-surface {
   background: var(--apple-bg-glass-card);
-  backdrop-filter: saturate(180%) blur(28px);
-  -webkit-backdrop-filter: saturate(180%) blur(28px);
+  backdrop-filter: saturate(190%) blur(32px);
+  -webkit-backdrop-filter: saturate(190%) blur(32px);
+}
+
+.safe-bottom-sheet {
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+}
+
+.safe-bottom-tabs {
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .clock-style-sf {
@@ -817,8 +825,8 @@ body:has(.apple-app)::after {
   pointer-events: auto;
 }
 
-/* Schedule Row Hover Actions */
-@media (hover: hover) {
+/* Schedule Row Hover Actions — desktop fine-pointer only so touchscreens always see actions */
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
   .task-row .row-secondary {
     opacity: 0;
     transition: opacity 0.16s ease;

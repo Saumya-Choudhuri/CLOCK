@@ -909,16 +909,19 @@ export default function Home() {
   };
 
   // Derived display values
-  const liveClockDisplay = useMemo(() => {
+  const liveClockParts = useMemo(() => {
     let h = nowDate.getHours();
     const m = nowDate.getMinutes();
     const s = nowDate.getSeconds();
-    let suffix = "";
+    let period = "";
     if (timeFormat === "12h") {
-      suffix = h >= 12 ? " PM" : " AM";
+      period = h >= 12 ? "PM" : "AM";
       h = ((h + 11) % 12) + 1;
     }
-    return `${pad2(h)}:${pad2(m)}:${pad2(s)}${suffix}`;
+    return {
+      digits: `${pad2(h)}:${pad2(m)}:${pad2(s)}`,
+      period,
+    };
   }, [nowDate, timeFormat]);
 
   const liveClockDate = useMemo(
@@ -1039,23 +1042,23 @@ export default function Home() {
         className="sticky top-0 z-30 glass-bar border-b transition-colors duration-300"
         style={{ borderColor: "var(--apple-hairline)" }}
       >
-        <div className="max-w-[980px] mx-auto px-3.5 sm:px-8 h-[52px] flex items-center justify-between gap-2 sm:gap-4">
+        <div className="max-w-[980px] mx-auto px-4 sm:px-8 h-[52px] flex items-center justify-between gap-3 sm:gap-4">
           {/* Brand Logo + Wordmark */}
           <button
             type="button"
             id="brand-zoned"
             onClick={() => switchTab("focus")}
-            className="flex items-center gap-1.5 sm:gap-2 text-[15px] sm:text-[17px] font-semibold tracking-[-0.025em] cursor-pointer hover:opacity-75 transition-opacity shrink-0"
+            className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.025em] cursor-pointer hover:opacity-75 transition-opacity shrink-0"
             style={{ color: "var(--apple-ink)" }}
           >
-            <ZonedLogo size={20} />
-            <span className="hidden min-[350px]:inline">Zoned</span>
+            <ZonedLogo size={21} />
+            <span>Zoned</span>
           </button>
 
-          {/* Centered Links + Sliding Underline */}
+          {/* Centered Links + Sliding Underline (Tablet & Desktop; Mobile uses bottom iOS tab bar) */}
           <nav
             aria-label="Primary"
-            className="relative flex items-center gap-3.5 sm:gap-9"
+            className="hidden sm:flex relative items-center gap-9"
           >
             <button
               ref={navFocusRef}
@@ -1063,7 +1066,7 @@ export default function Home() {
               id="nav-focus"
               onClick={() => switchTab("focus")}
               aria-current={tab === "focus" ? "page" : undefined}
-              className="text-[12.5px] sm:text-[13px] tracking-[-0.01em] py-1 transition-colors cursor-pointer whitespace-nowrap"
+              className="text-[13px] tracking-[-0.01em] py-1 transition-colors cursor-pointer whitespace-nowrap"
               style={{
                 color:
                   tab === "focus"
@@ -1079,7 +1082,7 @@ export default function Home() {
               id="nav-schedule"
               onClick={() => switchTab("schedule")}
               aria-current={tab === "schedule" ? "page" : undefined}
-              className="text-[12.5px] sm:text-[13px] tracking-[-0.01em] py-1 transition-colors cursor-pointer whitespace-nowrap"
+              className="text-[13px] tracking-[-0.01em] py-1 transition-colors cursor-pointer whitespace-nowrap"
               style={{
                 color:
                   tab === "schedule"
@@ -1095,7 +1098,7 @@ export default function Home() {
               id="nav-insights"
               onClick={() => switchTab("insights")}
               aria-current={tab === "insights" ? "page" : undefined}
-              className="text-[12.5px] sm:text-[13px] tracking-[-0.01em] py-1 transition-colors cursor-pointer whitespace-nowrap"
+              className="text-[13px] tracking-[-0.01em] py-1 transition-colors cursor-pointer whitespace-nowrap"
               style={{
                 color:
                   tab === "insights"
@@ -1120,7 +1123,7 @@ export default function Home() {
           {/* Right Actions: Quick Guide + Appearance + Account */}
           <div
             ref={settingsWrapRef}
-            className="flex items-center gap-1.5 sm:gap-3.5 relative shrink-0"
+            className="flex items-center gap-2 sm:gap-3.5 relative shrink-0"
           >
             <button
               type="button"
@@ -1133,12 +1136,12 @@ export default function Home() {
               }}
               aria-label="Show a quick guide for this section"
               title="Quick guide"
-              className="press p-1 sm:p-1.5 rounded-full transition-opacity hover:opacity-70 cursor-pointer"
+              className="press p-2 sm:p-1.5 rounded-full transition-opacity hover:opacity-70 cursor-pointer"
               style={{ color: "var(--apple-ink-secondary)" }}
             >
               <svg
                 viewBox="0 0 20 20"
-                className="h-[17px] w-[17px]"
+                className="h-[18px] w-[18px] sm:h-[17px] sm:w-[17px]"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.5"
@@ -1167,12 +1170,12 @@ export default function Home() {
                 setOpenPopover((p) => (p === "settings" ? null : "settings"))
               }
               aria-label="Appearance settings"
-              className="press p-1 sm:p-1.5 rounded-full transition-opacity hover:opacity-70 cursor-pointer"
+              className="press p-2 sm:p-1.5 rounded-full transition-opacity hover:opacity-70 cursor-pointer"
               style={{ color: "var(--apple-ink-secondary)" }}
             >
               <svg
                 viewBox="0 0 20 20"
-                className="h-[17px] w-[17px]"
+                className="h-[18px] w-[18px] sm:h-[17px] sm:w-[17px]"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.5"
@@ -1189,33 +1192,38 @@ export default function Home() {
               onClick={() =>
                 setOpenPopover((p) => (p === "account" ? null : "account"))
               }
-              className="text-[12.5px] sm:text-[13px] font-medium transition-opacity hover:opacity-75 cursor-pointer whitespace-nowrap"
-              style={{ color: "var(--apple-blue)" }}
+              className="press px-2.5 py-1 sm:px-0 sm:py-0 rounded-full text-[13px] font-medium transition-opacity hover:opacity-75 cursor-pointer whitespace-nowrap"
+              style={{
+                color: "var(--apple-blue)",
+                background: "var(--apple-blue-soft)",
+              }}
             >
-              {user ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{
-                      background: isGoogleCalendarConnected
-                        ? "var(--apple-green)"
-                        : "var(--apple-ink-tertiary)",
-                    }}
-                  />
-                  <span className="max-w-[76px] sm:max-w-[96px] truncate">
-                    {accountDisplayName}
+              <span className="sm:px-2.5 sm:py-1 inline-flex items-center">
+                {user ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{
+                        background: isGoogleCalendarConnected
+                          ? "var(--apple-green)"
+                          : "var(--apple-ink-tertiary)",
+                      }}
+                    />
+                    <span className="max-w-[92px] sm:max-w-[108px] truncate">
+                      {accountDisplayName}
+                    </span>
                   </span>
-                </span>
-              ) : (
-                "Sign In"
-              )}
+                ) : (
+                  "Sign In"
+                )}
+              </span>
             </button>
 
             {/* Appearance Popover */}
             {openPopover === "settings" && (
               <div
                 id="popover-settings"
-                className="popover-enter absolute right-0 top-11 w-[276px] rounded-2xl glass-surface p-4 space-y-4 z-50"
+                className="popover-enter absolute right-0 top-11 w-[min(284px,calc(100vw-24px))] rounded-2xl glass-surface p-4 space-y-4 z-50"
                 style={{ boxShadow: "var(--apple-popover-shadow)" }}
               >
                 <div
@@ -1300,7 +1308,7 @@ export default function Home() {
                     onChange={(e) =>
                       setClockStyle(e.target.value as ClockNumeralStyle)
                     }
-                    className="text-[12px] font-medium rounded-lg px-2.5 py-1.5 cursor-pointer"
+                    className="text-[13px] font-medium rounded-lg px-2.5 py-1.5 cursor-pointer"
                     style={{
                       background: "var(--apple-bg-fill)",
                       color: "var(--apple-ink)",
@@ -1351,6 +1359,7 @@ export default function Home() {
                 <div className="flex items-center justify-between text-[12px]">
                   <Link
                     href="/landing"
+                    prefetch={false}
                     className="hover:opacity-75 transition-opacity"
                     style={{ color: "var(--apple-ink-secondary)" }}
                   >
@@ -1375,7 +1384,7 @@ export default function Home() {
             {openPopover === "account" && (
               <div
                 id="popover-account"
-                className="popover-enter absolute right-0 top-11 w-[276px] rounded-2xl glass-surface p-4 space-y-3 z-50"
+                className="popover-enter absolute right-0 top-11 w-[min(284px,calc(100vw-24px))] rounded-2xl glass-surface p-4 space-y-3 z-50"
                 style={{ boxShadow: "var(--apple-popover-shadow)" }}
               >
                 {!user ? (
@@ -1666,13 +1675,13 @@ export default function Home() {
       )}
 
       {/* Main Content Container */}
-      <main className="flex-1 w-full max-w-[980px] mx-auto px-5 sm:px-8 py-8 sm:py-12 flex flex-col">
+      <main className="flex-1 w-full max-w-[980px] mx-auto px-4 sm:px-8 pt-5 pb-24 sm:py-12 flex flex-col">
         {/* ==================== TAB 1: FOCUS ==================== */}
         {tab === "focus" && (
           <section
             key={`focus-${viewAnimKey}`}
             id="view-focus"
-            className="view-enter flex-1 flex flex-col justify-between min-h-[520px]"
+            className="view-enter flex-1 flex flex-col justify-between min-h-[calc(100dvh-154px)] sm:min-h-[520px]"
           >
             <div
               id="focus-stage"
@@ -1683,7 +1692,7 @@ export default function Home() {
             >
               {/* Top Segmented Mode Switch + Zen Button */}
               <div className="w-full flex items-center justify-between zen-fade">
-                <div className="w-16 hidden sm:block" />
+                <div className="w-16" aria-hidden="true" />
 
                 <div
                   id="focus-mode-seg"
@@ -1695,7 +1704,7 @@ export default function Home() {
                       key={m}
                       type="button"
                       onClick={() => setFocusMode(m)}
-                      className="px-4 py-1 rounded-[8px] text-[13px] font-medium transition-all cursor-pointer capitalize"
+                      className="px-4 py-1.5 sm:py-1 rounded-[8px] text-[13px] font-medium transition-all cursor-pointer capitalize"
                       style={{
                         background:
                           focusMode === m
@@ -1718,7 +1727,7 @@ export default function Home() {
                   type="button"
                   id="btn-zen-mode"
                   onClick={handleToggleZen}
-                  className="text-[13px] font-medium transition-opacity hover:opacity-70 cursor-pointer w-16 text-right"
+                  className="text-[13px] font-medium transition-opacity hover:opacity-70 cursor-pointer w-16 text-right py-1"
                   style={{ color: "var(--apple-ink-secondary)" }}
                 >
                   {zen ? "Exit Zen" : "Zen"}
@@ -1728,15 +1737,23 @@ export default function Home() {
               {/* Centerpiece Numerals */}
               <div
                 id="focus-hero-digits"
-                className="my-auto py-12 w-full flex flex-col items-center justify-center"
+                className="my-auto py-8 sm:py-12 w-full flex flex-col items-center justify-center"
               >
                 {focusMode === "clock" ? (
-                  <div className="space-y-3">
+                  <div className="space-y-3 w-full">
                     <div
                       id="clock-digits"
-                      className={`hero-digits-enter ${clockStyle} tabular-nums text-[60px] sm:text-[96px] md:text-[116px] leading-none select-none`}
+                      className={`hero-digits-enter ${clockStyle} tabular-nums whitespace-nowrap text-[clamp(2.55rem,11.8vw,7.25rem)] leading-none select-none`}
                     >
-                      {mounted ? liveClockDisplay : "09:00:00 AM"}
+                      <span>{mounted ? liveClockParts.digits : "09:00:00"}</span>
+                      {(mounted ? liveClockParts.period : "AM") && (
+                        <span
+                          className="ml-1.5 sm:ml-2.5 text-[0.36em] font-medium tracking-[0.02em] align-baseline"
+                          style={{ color: "var(--apple-ink-secondary)" }}
+                        >
+                          {mounted ? liveClockParts.period : "AM"}
+                        </span>
+                      )}
                     </div>
                     <p
                       className="text-[15px] sm:text-[17px] font-normal tracking-[-0.01em]"
@@ -1746,13 +1763,13 @@ export default function Home() {
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-6 w-full max-w-md">
+                  <div className="space-y-5 sm:space-y-6 w-full max-w-md">
                     <div className="zen-fade">
                       <select
                         aria-label="Active focus task"
                         value={activeTaskId}
                         onChange={(e) => setActiveTaskId(e.target.value)}
-                        className="text-[14px] font-medium px-3.5 py-1.5 rounded-full cursor-pointer max-w-[300px] truncate"
+                        className="text-[16px] sm:text-[14px] font-medium px-3.5 py-1.5 rounded-full cursor-pointer max-w-[min(300px,calc(100vw-40px))] truncate"
                         style={{
                           background: "var(--apple-bg-fill)",
                           color: "var(--apple-ink)",
@@ -1774,12 +1791,12 @@ export default function Home() {
 
                     <div
                       id="timer-digits"
-                      className={`hero-digits-enter ${clockStyle} tabular-nums text-[60px] sm:text-[96px] md:text-[112px] leading-none select-none`}
+                      className={`hero-digits-enter ${clockStyle} tabular-nums whitespace-nowrap text-[clamp(2.7rem,12.5vw,7rem)] leading-none select-none`}
                     >
                       {formatHMS(elapsedSec)}
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2 zen-fade">
+                    <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 pt-2 zen-fade">
                       <button
                         type="button"
                         onClick={handleToggleTimer}
@@ -1835,7 +1852,7 @@ export default function Home() {
 
                     {noteOpen && (
                       <div
-                        className="composer-enter zen-fade rounded-2xl p-3.5 flex items-center gap-2 text-left"
+                        className="composer-enter zen-fade rounded-2xl p-3 flex items-center gap-2 text-left"
                         style={{
                           background: "var(--apple-bg-elevated)",
                           boxShadow:
@@ -1851,13 +1868,13 @@ export default function Home() {
                             if (e.key === "Enter") handleSaveNote();
                           }}
                           placeholder="Add a quick note to this task…"
-                          className="flex-1 bg-transparent text-[13px] focus:outline-none px-1"
+                          className="flex-1 min-w-0 bg-transparent text-[16px] sm:text-[13px] focus:outline-none focus-visible:!outline-none px-1.5"
                           style={{ color: "var(--apple-ink)" }}
                         />
                         <button
                           type="button"
                           onClick={handleSaveNote}
-                          className="press px-3.5 py-1.5 rounded-full text-[12px] font-semibold text-white cursor-pointer"
+                          className="press px-4 py-2 sm:py-1.5 rounded-full text-[13px] sm:text-[12px] font-semibold text-white cursor-pointer shrink-0"
                           style={{ background: "var(--apple-blue)" }}
                         >
                           Save
@@ -1870,10 +1887,10 @@ export default function Home() {
 
               {/* Quiet Up-Next Footer */}
               <div
-                className="w-full flex flex-wrap items-center justify-between gap-3 pt-4 border-t text-[13px] zen-fade"
+                className="w-full flex flex-wrap items-center justify-between gap-2.5 pt-3.5 sm:pt-4 border-t text-[13px] zen-fade"
                 style={{ borderColor: "var(--apple-hairline)" }}
               >
-                <div id="focus-up-next" className="text-left">
+                <div id="focus-up-next" className="text-left min-w-0">
                   {upNextTask ? (
                     <span>
                       <span style={{ color: "var(--apple-ink-secondary)" }}>
@@ -1908,7 +1925,10 @@ export default function Home() {
                   )}
                 </div>
 
-                <div style={{ color: "var(--apple-ink-secondary)" }}>
+                <div
+                  className="shrink-0"
+                  style={{ color: "var(--apple-ink-secondary)" }}
+                >
                   Today ·{" "}
                   <span
                     className="tabular-nums font-medium"
@@ -2063,25 +2083,31 @@ export default function Home() {
                     if (e.key === "Enter") void handleCreateTask();
                   }}
                   placeholder="Task title"
-                  className="w-full bg-transparent text-[16px] font-medium focus:outline-none pb-2.5 border-b"
+                  className="w-full bg-transparent text-[16px] font-medium focus:outline-none focus-visible:!outline-none pb-2.5 border-b"
                   style={{
                     color: "var(--apple-ink)",
                     borderColor: "var(--apple-hairline)",
                   }}
                 />
 
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-4 text-[13px]">
+                <div className="space-y-4">
+                  <div
+                    className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-3 divide-y sm:divide-y-0 text-[14px] sm:text-[13px]"
+                    style={{ borderColor: "var(--apple-hairline)" }}
+                  >
                     <label
-                      className="flex items-center gap-2"
-                      style={{ color: "var(--apple-ink-secondary)" }}
+                      className="flex items-center justify-between gap-3 py-2.5 sm:py-0"
+                      style={{
+                        color: "var(--apple-ink-secondary)",
+                        borderColor: "var(--apple-hairline)",
+                      }}
                     >
                       <span>Time</span>
                       <input
                         type="time"
                         value={newTime}
                         onChange={(e) => setNewTime(e.target.value)}
-                        className="rounded-lg px-2.5 py-1 text-[13px] font-medium tabular-nums cursor-pointer"
+                        className="rounded-lg px-2.5 py-1 text-[16px] sm:text-[13px] font-medium tabular-nums cursor-pointer"
                         style={{
                           background: "var(--apple-bg-fill)",
                           color: "var(--apple-ink)",
@@ -2090,14 +2116,17 @@ export default function Home() {
                     </label>
 
                     <label
-                      className="flex items-center gap-2"
-                      style={{ color: "var(--apple-ink-secondary)" }}
+                      className="flex items-center justify-between gap-3 py-2.5 sm:py-0"
+                      style={{
+                        color: "var(--apple-ink-secondary)",
+                        borderColor: "var(--apple-hairline)",
+                      }}
                     >
                       <span>Duration</span>
                       <select
                         value={newDuration}
                         onChange={(e) => setNewDuration(Number(e.target.value))}
-                        className="rounded-lg px-2.5 py-1 text-[13px] font-medium cursor-pointer"
+                        className="rounded-lg px-2.5 py-1 text-[16px] sm:text-[13px] font-medium cursor-pointer"
                         style={{
                           background: "var(--apple-bg-fill)",
                           color: "var(--apple-ink)",
@@ -2112,7 +2141,10 @@ export default function Home() {
                       </select>
                     </label>
 
-                    <div className="flex items-center gap-2">
+                    <div
+                      className="flex items-center justify-between gap-3 py-2.5 sm:py-0"
+                      style={{ borderColor: "var(--apple-hairline)" }}
+                    >
                       <span style={{ color: "var(--apple-ink-secondary)" }}>
                         Remind 10m before
                       </span>
@@ -2130,7 +2162,10 @@ export default function Home() {
                       />
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div
+                      className="flex items-center justify-between gap-3 pt-2.5 pb-0.5 sm:py-0"
+                      style={{ borderColor: "var(--apple-hairline)" }}
+                    >
                       <span style={{ color: "var(--apple-ink-secondary)" }}>
                         Google Calendar
                       </span>
@@ -2160,25 +2195,28 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 ml-auto">
+                  <div className="flex items-center justify-end gap-2.5 pt-1">
                     <button
                       type="button"
                       onClick={() => {
                         setComposerOpen(false);
                         setNewTitle("");
                       }}
-                      className="px-3.5 py-1.5 rounded-full text-[13px] font-medium cursor-pointer"
-                      style={{ color: "var(--apple-ink-secondary)" }}
+                      className="flex-1 sm:flex-initial py-2 sm:py-1.5 px-4 rounded-full text-[14px] sm:text-[13px] font-medium cursor-pointer"
+                      style={{
+                        background: "var(--apple-bg-fill)",
+                        color: "var(--apple-ink-secondary)",
+                      }}
                     >
                       Cancel
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleCreateTask()}
-                      className="press px-4 py-1.5 rounded-full text-[13px] font-medium text-white cursor-pointer"
+                      className="press flex-1 sm:flex-initial py-2 sm:py-1.5 px-5 rounded-full text-[14px] sm:text-[13px] font-semibold text-white cursor-pointer"
                       style={{ background: "var(--apple-blue)" }}
                     >
-                      Add
+                      Add Task
                     </button>
                   </div>
                 </div>
@@ -2213,7 +2251,7 @@ export default function Home() {
                   return (
                     <div
                       key={`${t.id}-${rowAnimKey}`}
-                      className="task-row row-enter relative px-4 sm:px-5 py-3.5 flex items-center gap-3.5 transition-colors"
+                      className="task-row row-enter relative px-4 sm:px-5 py-3.5 flex items-start sm:items-center gap-3 sm:gap-3.5 transition-colors"
                       style={{ animationDelay: `${idx * 45}ms` }}
                     >
                       {/* iOS Reminders Circle Checkbox */}
@@ -2221,7 +2259,7 @@ export default function Home() {
                         type="button"
                         onClick={() => handleToggleTaskDone(t.id)}
                         aria-label={`Complete ${t.name}`}
-                        className="h-[22px] w-[22px] rounded-full border-[1.5px] flex items-center justify-center shrink-0 transition-all cursor-pointer"
+                        className="mt-0.5 sm:mt-0 h-[22px] w-[22px] rounded-full border-[1.5px] flex items-center justify-center shrink-0 transition-all cursor-pointer"
                         style={{
                           borderColor: t.completed
                             ? "var(--apple-blue)"
@@ -2249,242 +2287,261 @@ export default function Home() {
                         )}
                       </button>
 
-                      {/* Content */}
-                      <div className="flex-1 min-w-0">
-                        <div
-                          className="text-[15px] font-medium tracking-[-0.015em] truncate transition-opacity"
-                          style={{
-                            color: t.completed
-                              ? "var(--apple-ink-tertiary)"
-                              : "var(--apple-ink)",
-                            textDecoration: t.completed
-                              ? "line-through"
-                              : "none",
-                          }}
-                        >
-                          {t.name}
-                        </div>
-                        <div
-                          className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[12px] tabular-nums"
-                          style={{ color: "var(--apple-ink-secondary)" }}
-                        >
-                          <span>
-                            {formatClockTime(t.startTime, timeFormat)} –{" "}
-                            {formatClockTime(endHHMM, timeFormat)}
-                          </span>
-                          <span style={{ color: "var(--apple-ink-tertiary)" }}>
-                            ·
-                          </span>
-                          <span
-                            className="inline-flex items-center gap-1"
+                      {/* Responsive Two-Tier Mobile / Single-Row Desktop Body */}
+                      <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
+                        {/* Title + Metadata */}
+                        <div className="flex-1 min-w-0">
+                          <div
+                            className="text-[15px] font-medium tracking-[-0.015em] leading-snug line-clamp-2 sm:truncate transition-opacity"
                             style={{
-                              color:
-                                t.remind && !t.completed
-                                  ? "var(--apple-ink-secondary)"
-                                  : "var(--apple-ink-tertiary)",
+                              color: t.completed
+                                ? "var(--apple-ink-tertiary)"
+                                : "var(--apple-ink)",
+                              textDecoration: t.completed
+                                ? "line-through"
+                                : "none",
                             }}
                           >
-                            <svg
-                              viewBox="0 0 16 16"
-                              className="h-3 w-3"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.45"
+                            {t.name}
+                          </div>
+                          <div
+                            className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 sm:mt-0.5 text-[12px] tabular-nums"
+                            style={{ color: "var(--apple-ink-secondary)" }}
+                          >
+                            <span className="whitespace-nowrap">
+                              {formatClockTime(t.startTime, timeFormat)} –{" "}
+                              {formatClockTime(endHHMM, timeFormat)}
+                            </span>
+                            <span style={{ color: "var(--apple-ink-tertiary)" }}>
+                              ·
+                            </span>
+                            <span
+                              className="inline-flex items-center gap-1 whitespace-nowrap"
+                              style={{
+                                color:
+                                  t.remind && !t.completed
+                                    ? "var(--apple-ink-secondary)"
+                                    : "var(--apple-ink-tertiary)",
+                              }}
                             >
-                              <path
-                                d="M4.2 6.5a3.8 3.8 0 0 1 7.6 0c0 2.5.9 3.6 1.4 4.2H2.8c.5-.6 1.4-1.7 1.4-4.2Z"
-                                strokeLinejoin="round"
-                              />
-                              <path
-                                d="M6.6 12.7a1.5 1.5 0 0 0 2.8 0"
-                                strokeLinecap="round"
-                              />
-                              {!t.remind && (
+                              <svg
+                                viewBox="0 0 16 16"
+                                className="h-3 w-3 shrink-0"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.45"
+                              >
                                 <path
-                                  d="M2.5 2.5l11 11"
+                                  d="M4.2 6.5a3.8 3.8 0 0 1 7.6 0c0 2.5.9 3.6 1.4 4.2H2.8c.5-.6 1.4-1.7 1.4-4.2Z"
+                                  strokeLinejoin="round"
+                                />
+                                <path
+                                  d="M6.6 12.7a1.5 1.5 0 0 0 2.8 0"
                                   strokeLinecap="round"
                                 />
-                              )}
-                            </svg>
-                            <span>{t.remind ? "10 min before" : "Muted"}</span>
-                          </span>
-
-                          {trackedSec > 0 && (
-                            <>
-                              <span
-                                style={{ color: "var(--apple-ink-tertiary)" }}
-                              >
-                                ·
-                              </span>
-                              <span>
-                                {formatHumanSeconds(trackedSec)} focused
-                              </span>
-                            </>
-                          )}
-
-                          {t.gcalSynced && (
-                            <>
-                              <span
-                                style={{ color: "var(--apple-ink-tertiary)" }}
-                              >
-                                ·
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => setPreviewEventTaskId(t.id)}
-                                className="inline-flex items-center gap-1 hover:underline cursor-pointer"
-                                style={{ color: "var(--apple-blue)" }}
-                              >
-                                <svg
-                                  viewBox="0 0 16 16"
-                                  className="h-3 w-3"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="1.5"
-                                  aria-hidden="true"
-                                >
-                                  <rect
-                                    x="2.25"
-                                    y="3.25"
-                                    width="11.5"
-                                    height="10.5"
-                                    rx="2.1"
-                                  />
+                                {!t.remind && (
                                   <path
-                                    d="M2.25 6.5h11.5M5.5 2v2.3M10.5 2v2.3"
+                                    d="M2.5 2.5l11 11"
                                     strokeLinecap="round"
                                   />
+                                )}
+                              </svg>
+                              <span>{t.remind ? "10m alert" : "Muted"}</span>
+                            </span>
+
+                            {trackedSec > 0 && (
+                              <>
+                                <span
+                                  style={{ color: "var(--apple-ink-tertiary)" }}
+                                >
+                                  ·
+                                </span>
+                                <span className="whitespace-nowrap">
+                                  {formatHumanSeconds(trackedSec)} focused
+                                </span>
+                              </>
+                            )}
+
+                            {t.gcalSynced && (
+                              <>
+                                <span
+                                  style={{ color: "var(--apple-ink-tertiary)" }}
+                                >
+                                  ·
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewEventTaskId(t.id)}
+                                  className="inline-flex items-center gap-1 hover:underline cursor-pointer whitespace-nowrap"
+                                  style={{ color: "var(--apple-blue)" }}
+                                >
+                                  <svg
+                                    viewBox="0 0 16 16"
+                                    className="h-3 w-3 shrink-0"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.5"
+                                    aria-hidden="true"
+                                  >
+                                    <rect
+                                      x="2.25"
+                                      y="3.25"
+                                      width="11.5"
+                                      height="10.5"
+                                      rx="2.1"
+                                    />
+                                    <path
+                                      d="M2.25 6.5h11.5M5.5 2v2.3M10.5 2v2.3"
+                                      strokeLinecap="round"
+                                    />
+                                    <path
+                                      d="M5.7 10.1l1.55 1.55 3.1-3.1"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                    />
+                                  </svg>
+                                  <span>Synced</span>
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Actions Bar */}
+                        <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 shrink-0 pt-0.5 sm:pt-0">
+                          <div className="flex items-center gap-1 sm:gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => void handleTaskCalendarAction(t)}
+                              title={
+                                t.gcalSynced
+                                  ? "Synced · View Google Calendar event"
+                                  : "Add to Google Calendar"
+                              }
+                              aria-label={
+                                t.gcalSynced
+                                  ? "View Google Calendar event"
+                                  : "Add to Google Calendar"
+                              }
+                              className="row-secondary p-2 sm:p-1.5 rounded-full transition-opacity hover:opacity-70 cursor-pointer"
+                              style={{
+                                color: t.gcalSynced
+                                  ? "var(--apple-blue)"
+                                  : "var(--apple-ink-secondary)",
+                              }}
+                            >
+                              <svg
+                                viewBox="0 0 16 16"
+                                className="h-4 w-4"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.45"
+                                aria-hidden="true"
+                              >
+                                <rect
+                                  x="2.25"
+                                  y="3.25"
+                                  width="11.5"
+                                  height="10.5"
+                                  rx="2.1"
+                                />
+                                <path
+                                  d="M2.25 6.5h11.5M5.5 2v2.3M10.5 2v2.3"
+                                  strokeLinecap="round"
+                                />
+                                {t.gcalSynced ? (
                                   <path
                                     d="M5.7 10.1l1.55 1.55 3.1-3.1"
                                     strokeLinecap="round"
                                     strokeLinejoin="round"
                                   />
-                                </svg>
-                                <span>Google Calendar</span>
-                              </button>
-                            </>
+                                ) : (
+                                  <path
+                                    d="M8 8.3v3.4M6.3 10h3.4"
+                                    strokeLinecap="round"
+                                  />
+                                )}
+                              </svg>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleToggleTaskRemind(t.id)}
+                              title={
+                                t.remind ? "Mute reminder" : "Enable reminder"
+                              }
+                              aria-label={
+                                t.remind ? "Mute reminder" : "Enable reminder"
+                              }
+                              className="row-secondary p-2 sm:p-1.5 rounded-full transition-opacity hover:opacity-70 cursor-pointer"
+                              style={{ color: "var(--apple-ink-secondary)" }}
+                            >
+                              <svg
+                                viewBox="0 0 16 16"
+                                className="h-4 w-4"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.45"
+                              >
+                                <path
+                                  d="M4.2 6.5a3.8 3.8 0 0 1 7.6 0c0 2.5.9 3.6 1.4 4.2H2.8c.5-.6 1.4-1.7 1.4-4.2Z"
+                                  strokeLinejoin="round"
+                                />
+                                <path
+                                  d="M6.6 12.7a1.5 1.5 0 0 0 2.8 0"
+                                  strokeLinecap="round"
+                                />
+                                {!t.remind && (
+                                  <path
+                                    d="M2.5 2.5l11 11"
+                                    strokeLinecap="round"
+                                  />
+                                )}
+                              </svg>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => void handleRemoveTask(t.id)}
+                              title="Delete task"
+                              aria-label={`Delete ${t.name}`}
+                              className="row-secondary p-2 sm:p-1.5 rounded-full transition-opacity hover:opacity-70 cursor-pointer sm:order-last"
+                              style={{ color: "var(--apple-ink-tertiary)" }}
+                            >
+                              <svg
+                                viewBox="0 0 16 16"
+                                className="h-3.5 w-3.5"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                              >
+                                <path
+                                  d="M4 4l8 8M12 4l-8 8"
+                                  strokeLinecap="round"
+                                />
+                              </svg>
+                            </button>
+                          </div>
+
+                          {!t.completed && (
+                            <button
+                              type="button"
+                              onClick={() => handleStartFocusForTask(t.id)}
+                              className="press px-3.5 py-1.5 sm:py-1 rounded-full text-[13px] font-medium transition-colors cursor-pointer"
+                              style={{
+                                background: "var(--apple-blue-soft)",
+                                color: "var(--apple-blue)",
+                              }}
+                            >
+                              Start
+                            </button>
                           )}
                         </div>
                       </div>
 
-                      {/* Right Minimal Actions */}
-                      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => void handleTaskCalendarAction(t)}
-                          title={
-                            t.gcalSynced
-                              ? "Synced · View Google Calendar event"
-                              : "Add to Google Calendar"
-                          }
-                          className="row-secondary p-1.5 rounded-full transition-opacity hover:opacity-70 cursor-pointer"
-                          style={{
-                            color: t.gcalSynced
-                              ? "var(--apple-blue)"
-                              : "var(--apple-ink-secondary)",
-                          }}
-                        >
-                          <svg
-                            viewBox="0 0 16 16"
-                            className="h-4 w-4"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.45"
-                            aria-hidden="true"
-                          >
-                            <rect
-                              x="2.25"
-                              y="3.25"
-                              width="11.5"
-                              height="10.5"
-                              rx="2.1"
-                            />
-                            <path
-                              d="M2.25 6.5h11.5M5.5 2v2.3M10.5 2v2.3"
-                              strokeLinecap="round"
-                            />
-                            {t.gcalSynced ? (
-                              <path
-                                d="M5.7 10.1l1.55 1.55 3.1-3.1"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            ) : (
-                              <path
-                                d="M8 8.3v3.4M6.3 10h3.4"
-                                strokeLinecap="round"
-                              />
-                            )}
-                          </svg>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleToggleTaskRemind(t.id)}
-                          title={t.remind ? "Mute reminder" : "Enable reminder"}
-                          className="row-secondary p-1.5 rounded-full transition-opacity hover:opacity-70 cursor-pointer"
-                          style={{ color: "var(--apple-ink-secondary)" }}
-                        >
-                          <svg
-                            viewBox="0 0 16 16"
-                            className="h-4 w-4"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.45"
-                          >
-                            <path
-                              d="M4.2 6.5a3.8 3.8 0 0 1 7.6 0c0 2.5.9 3.6 1.4 4.2H2.8c.5-.6 1.4-1.7 1.4-4.2Z"
-                              strokeLinejoin="round"
-                            />
-                            <path
-                              d="M6.6 12.7a1.5 1.5 0 0 0 2.8 0"
-                              strokeLinecap="round"
-                            />
-                            {!t.remind && (
-                              <path d="M2.5 2.5l11 11" strokeLinecap="round" />
-                            )}
-                          </svg>
-                        </button>
-
-                        {!t.completed && (
-                          <button
-                            type="button"
-                            onClick={() => handleStartFocusForTask(t.id)}
-                            className="press px-3.5 py-1 rounded-full text-[13px] font-medium transition-colors cursor-pointer"
-                            style={{
-                              background: "var(--apple-blue-soft)",
-                              color: "var(--apple-blue)",
-                            }}
-                          >
-                            Start
-                          </button>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() => void handleRemoveTask(t.id)}
-                          title="Delete task"
-                          className="row-secondary p-1.5 rounded-full transition-opacity hover:opacity-70 cursor-pointer"
-                          style={{ color: "var(--apple-ink-tertiary)" }}
-                        >
-                          <svg
-                            viewBox="0 0 16 16"
-                            className="h-3.5 w-3.5"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                          >
-                            <path
-                              d="M4 4l8 8M12 4l-8 8"
-                              strokeLinecap="round"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-
                       {!isLast && (
                         <div
-                          className="absolute bottom-0 right-0 left-[54px] h-px"
+                          className="absolute bottom-0 right-0 left-[50px] sm:left-[54px] h-px"
                           style={{ background: "var(--apple-hairline)" }}
                         />
                       )}
@@ -2633,10 +2690,10 @@ export default function Home() {
               </div>
             </div>
 
-            {/* 3 Clean Metric Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            {/* 3 Clean Metric Cards — 2-up on mobile, 3-up on sm+ */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-3.5">
               <div
-                className="rounded-2xl p-5"
+                className="rounded-2xl p-4 sm:p-5"
                 style={{
                   background: "var(--apple-bg-elevated)",
                   boxShadow: "0 0 0 0.5px var(--apple-hairline)",
@@ -2650,13 +2707,13 @@ export default function Home() {
                 </p>
                 <p
                   id="ins-total"
-                  className="sf-display text-[28px] font-semibold tabular-nums mt-1"
+                  className="sf-display text-[24px] sm:text-[28px] font-semibold tabular-nums mt-1"
                 >
                   {formatHumanSeconds(animatedTotalSec)}
                 </p>
               </div>
               <div
-                className="rounded-2xl p-5"
+                className="rounded-2xl p-4 sm:p-5"
                 style={{
                   background: "var(--apple-bg-elevated)",
                   boxShadow: "0 0 0 0.5px var(--apple-hairline)",
@@ -2668,12 +2725,12 @@ export default function Home() {
                 >
                   Sessions
                 </p>
-                <p className="sf-display text-[28px] font-semibold tabular-nums mt-1">
+                <p className="sf-display text-[24px] sm:text-[28px] font-semibold tabular-nums mt-1">
                   {insights.totalSessions}
                 </p>
               </div>
               <div
-                className="rounded-2xl p-5"
+                className="col-span-2 sm:col-span-1 rounded-2xl p-4 sm:p-5"
                 style={{
                   background: "var(--apple-bg-elevated)",
                   boxShadow: "0 0 0 0.5px var(--apple-hairline)",
@@ -2685,7 +2742,7 @@ export default function Home() {
                 >
                   Top Task
                 </p>
-                <p className="text-[16px] font-semibold mt-2 truncate">
+                <p className="text-[16px] font-semibold mt-1.5 sm:mt-2 truncate">
                   {insights.topTaskName}
                 </p>
               </div>
@@ -2693,7 +2750,8 @@ export default function Home() {
 
             {/* Screen Time Bar Chart */}
             <div
-              className="rounded-2xl p-5 sm:p-6 space-y-4"
+              id="ins-chart-card"
+              className="rounded-2xl p-4 sm:p-6 space-y-4"
               style={{
                 background: "var(--apple-bg-elevated)",
                 boxShadow: "0 0 0 0.5px var(--apple-hairline)",
@@ -2712,7 +2770,7 @@ export default function Home() {
               <div id="ins-chart" className="w-full pt-1">
                 <svg
                   viewBox={`0 0 ${chartGeometry.totalW} ${
-                    chartGeometry.chartH + 2
+                    chartGeometry.chartH + 4
                   }`}
                   className="w-full h-auto overflow-visible"
                 >
@@ -2761,9 +2819,10 @@ export default function Home() {
                         />
                         <text
                           x={x + chartGeometry.barW / 2}
-                          y={chartGeometry.chartH - 4}
+                          y={chartGeometry.chartH - 3}
                           textAnchor="middle"
-                          fontSize={12}
+                          fontSize={13.5}
+                          fontWeight={isLast ? 600 : 400}
                           fill="var(--apple-ink-secondary)"
                         >
                           {d.label}
@@ -2776,7 +2835,7 @@ export default function Home() {
             </div>
 
             {/* Inset-Grouped Task Breakdown + Report Export */}
-            <div className="space-y-2.5">
+            <div id="ins-breakdown-section" className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                 <h2
                   className="text-[13px] font-semibold"
@@ -2785,7 +2844,7 @@ export default function Home() {
                   Most Focused
                 </h2>
 
-                <div className="flex items-center gap-3 text-[12px] font-medium">
+                <div className="flex items-center gap-3 text-[12.5px] sm:text-[12px] font-medium">
                   <button
                     type="button"
                     disabled={exportingFormat !== null}
@@ -2800,7 +2859,7 @@ export default function Home() {
                         setExportingFormat(null);
                       }
                     }}
-                    className="cursor-pointer hover:opacity-75 transition-opacity disabled:opacity-50"
+                    className="py-1 cursor-pointer hover:opacity-75 transition-opacity disabled:opacity-50"
                     style={{ color: "var(--apple-blue)" }}
                   >
                     {exportingFormat === "pdf" ? "Exporting…" : "Export PDF"}
@@ -2820,7 +2879,7 @@ export default function Home() {
                         setExportingFormat(null);
                       }
                     }}
-                    className="cursor-pointer hover:opacity-75 transition-opacity disabled:opacity-50"
+                    className="py-1 cursor-pointer hover:opacity-75 transition-opacity disabled:opacity-50"
                     style={{ color: "var(--apple-blue)" }}
                   >
                     {exportingFormat === "docx" ? "Exporting…" : "Export Word"}
@@ -2850,7 +2909,7 @@ export default function Home() {
                     return (
                       <div
                         key={item.id}
-                        className="relative px-5 py-3.5 space-y-2"
+                        className="relative px-4 sm:px-5 py-3.5 space-y-2"
                       >
                         <div className="flex items-center justify-between gap-3 text-[14px]">
                           <span className="font-medium truncate">
@@ -2878,7 +2937,7 @@ export default function Home() {
                         </div>
                         {!isLast && (
                           <div
-                            className="absolute bottom-0 right-0 left-5 h-px"
+                            className="absolute bottom-0 right-0 left-4 sm:left-5 h-px"
                             style={{ background: "var(--apple-hairline)" }}
                           />
                         )}
@@ -2891,6 +2950,116 @@ export default function Home() {
           </section>
         )}
       </main>
+
+      {/* Native iOS Translucent Bottom Tab Bar (Mobile < 640px) */}
+      <nav
+        id="mobile-bottom-tabs"
+        aria-label="Mobile workspace navigation"
+        className={`sm:hidden fixed bottom-0 inset-x-0 z-40 glass-bar border-t safe-bottom-tabs transition-opacity duration-300 ${
+          zen && !zenAwake && tab === "focus"
+            ? "opacity-0 pointer-events-none"
+            : "opacity-100"
+        }`}
+        style={{ borderColor: "var(--apple-hairline)" }}
+      >
+        <div className="grid grid-cols-3 h-[56px] max-w-md mx-auto px-2">
+          <button
+            type="button"
+            id="mobile-nav-focus"
+            onClick={() => switchTab("focus")}
+            aria-current={tab === "focus" ? "page" : undefined}
+            className="flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors"
+            style={{
+              color:
+                tab === "focus"
+                  ? "var(--apple-blue)"
+                  : "var(--apple-ink-secondary)",
+            }}
+          >
+            <svg
+              viewBox="0 0 22 22"
+              className="h-[21px] w-[21px]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={tab === "focus" ? "1.9" : "1.55"}
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path
+                d="M11 6.75V11l2.8 1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className="text-[11px] font-medium tracking-[-0.01em]">
+              Focus
+            </span>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-nav-schedule"
+            onClick={() => switchTab("schedule")}
+            aria-current={tab === "schedule" ? "page" : undefined}
+            className="flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors"
+            style={{
+              color:
+                tab === "schedule"
+                  ? "var(--apple-blue)"
+                  : "var(--apple-ink-secondary)",
+            }}
+          >
+            <svg
+              viewBox="0 0 22 22"
+              className="h-[21px] w-[21px]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={tab === "schedule" ? "1.9" : "1.55"}
+              aria-hidden="true"
+            >
+              <rect x="3.25" y="4.5" width="15.5" height="14" rx="2.75" />
+              <path
+                d="M3.25 8.75h15.5M7.5 2.75v3.25M14.5 2.75v3.25"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="text-[11px] font-medium tracking-[-0.01em]">
+              Schedule
+            </span>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-nav-insights"
+            onClick={() => switchTab("insights")}
+            aria-current={tab === "insights" ? "page" : undefined}
+            className="flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors"
+            style={{
+              color:
+                tab === "insights"
+                  ? "var(--apple-blue)"
+                  : "var(--apple-ink-secondary)",
+            }}
+          >
+            <svg
+              viewBox="0 0 22 22"
+              className="h-[21px] w-[21px]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={tab === "insights" ? "1.9" : "1.55"}
+              aria-hidden="true"
+            >
+              <path
+                d="M5 17.25v-5.5M11 17.25V4.75M17 17.25v-8.5"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="text-[11px] font-medium tracking-[-0.01em]">
+              Insights
+            </span>
+          </button>
+        </div>
+      </nav>
 
       {/* Google Sign-In & Calendar Auto-Sync Sheet */}
       {gcalSheetOpen && (
@@ -2908,13 +3077,18 @@ export default function Home() {
             }}
           />
           <div
-            className="apple-sheet-card relative w-full sm:max-w-[404px] rounded-t-[26px] sm:rounded-[24px] p-6 sm:p-7 space-y-5"
+            className="apple-sheet-card safe-bottom-sheet relative w-full sm:max-w-[404px] max-h-[88dvh] overflow-y-auto rounded-t-[26px] sm:rounded-[24px] px-6 pt-4 pb-6 sm:p-7 space-y-5"
             style={{
               background: "var(--apple-bg-elevated)",
               boxShadow: "var(--apple-popover-shadow)",
               color: "var(--apple-ink)",
             }}
           >
+            <div
+              aria-hidden="true"
+              className="sm:hidden w-9 h-1 rounded-full mx-auto -mb-1"
+              style={{ background: "var(--apple-hairline-strong)" }}
+            />
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div
@@ -3052,7 +3226,7 @@ export default function Home() {
                   type="button"
                   disabled={gcalConnecting}
                   onClick={() => void handleConfirmGoogleConnect(true)}
-                  className="press w-full py-2.5 rounded-[12px] text-[15px] font-semibold text-white cursor-pointer disabled:opacity-50"
+                  className="press w-full py-3 sm:py-2.5 rounded-[12px] text-[15px] font-semibold text-white cursor-pointer disabled:opacity-50"
                   style={{ background: "var(--apple-blue)" }}
                 >
                   {gcalConnecting
@@ -3086,7 +3260,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setGcalSheetOpen(false)}
-                  className="press w-full py-2.5 rounded-[12px] text-[14px] font-semibold text-white cursor-pointer"
+                  className="press w-full py-3 sm:py-2.5 rounded-[12px] text-[14px] font-semibold text-white cursor-pointer"
                   style={{ background: "var(--apple-blue)" }}
                 >
                   Got It
@@ -3111,13 +3285,18 @@ export default function Home() {
             onClick={() => setPreviewEventTaskId(null)}
           />
           <div
-            className="apple-sheet-card relative w-full sm:max-w-[392px] rounded-t-[26px] sm:rounded-[24px] p-6 space-y-4"
+            className="apple-sheet-card safe-bottom-sheet relative w-full sm:max-w-[392px] max-h-[88dvh] overflow-y-auto rounded-t-[26px] sm:rounded-[24px] px-6 pt-4 pb-6 sm:p-6 space-y-4"
             style={{
               background: "var(--apple-bg-elevated)",
               boxShadow: "var(--apple-popover-shadow)",
               color: "var(--apple-ink)",
             }}
           >
+            <div
+              aria-hidden="true"
+              className="sm:hidden w-9 h-1 rounded-full mx-auto -mb-0.5"
+              style={{ background: "var(--apple-hairline-strong)" }}
+            />
             <div className="flex items-center justify-between gap-3">
               <span
                 className="inline-flex items-center gap-1.5 text-[12px] font-semibold"
@@ -3146,7 +3325,7 @@ export default function Home() {
                 type="button"
                 onClick={() => setPreviewEventTaskId(null)}
                 aria-label="Close"
-                className="p-1 rounded-full hover:opacity-70 cursor-pointer"
+                className="p-1.5 rounded-full hover:opacity-70 cursor-pointer"
                 style={{ color: "var(--apple-ink-tertiary)" }}
               >
                 <svg
@@ -3193,7 +3372,7 @@ export default function Home() {
                 <span style={{ color: "var(--apple-ink-secondary)" }}>
                   Calendar
                 </span>
-                <span className="font-medium truncate max-w-[210px]">
+                <span className="font-medium truncate max-w-[200px]">
                   {user?.email || "Primary Google Calendar"}
                 </span>
               </div>
@@ -3221,7 +3400,7 @@ export default function Home() {
                 }
                 target="_blank"
                 rel="noopener noreferrer"
-                className="press flex-1 py-2.5 rounded-[11px] text-[13px] font-semibold text-white text-center cursor-pointer"
+                className="press flex-1 py-3 sm:py-2.5 rounded-[11px] text-[13px] font-semibold text-white text-center cursor-pointer"
                 style={{ background: "var(--apple-blue)" }}
               >
                 Open in Google Calendar ↗
@@ -3231,7 +3410,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => void handleUnsyncTask(previewEventTask)}
-                  className="px-3.5 py-2.5 rounded-[11px] text-[13px] font-medium cursor-pointer hover:opacity-75"
+                  className="px-3.5 py-3 sm:py-2.5 rounded-[11px] text-[13px] font-medium cursor-pointer hover:opacity-75"
                   style={{
                     background: "var(--apple-bg-fill)",
                     color: "var(--apple-ink-secondary)",
@@ -3300,13 +3479,13 @@ export default function Home() {
         userName={razorpayOrder?.userName}
       />
 
-      {/* Quiet Status Toast */}
+      {/* Quiet Status Toast (sits above mobile bottom tab bar on phones) */}
       {toastMsg && (
         <div
           id="toast"
           role="status"
           aria-live="polite"
-          className="toast-enter fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass-surface text-[13px] font-medium max-w-[calc(100vw-2rem)] text-center"
+          className="toast-enter fixed bottom-[72px] sm:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass-surface text-[13px] font-medium max-w-[calc(100vw-2rem)] text-center"
           style={{
             boxShadow: "var(--apple-popover-shadow)",
             color: "var(--apple-ink)",

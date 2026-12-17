@@ -107,13 +107,13 @@ export default function LandingPage() {
   };
 
   return (
-    <main className="landing-root min-h-screen bg-zon-surface text-zon-dark antialiased relative overflow-x-hidden selection:bg-zon-lime selection:text-zon-primary">
-      <nav className="fixed top-0 w-full z-50 glass-nav border-b border-zon-dark/5 bg-zon-surface/90">
-        <div className="flex justify-between items-center h-20 px-6 md:px-10 max-w-[1440px] mx-auto w-full">
-          <div className="flex items-center gap-12">
+    <main className="landing-root min-h-screen w-full bg-zon-surface text-zon-dark antialiased relative overflow-x-hidden selection:bg-zon-lime selection:text-zon-primary">
+      <nav className="fixed top-0 inset-x-0 z-50 glass-nav border-b border-zon-dark/5 bg-zon-surface/95">
+        <div className="flex justify-between items-center h-16 sm:h-20 px-4 sm:px-6 md:px-10 max-w-[1440px] mx-auto w-full gap-2">
+          <div className="flex items-center gap-6 lg:gap-12 shrink-0">
             <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-              <span className="text-2xl font-extrabold tracking-tighter text-zon-dark flex items-center gap-2">
-                <ZonedLogo size={24} />
+              <span className="text-xl sm:text-2xl font-extrabold tracking-tighter text-zon-dark flex items-center gap-2">
+                <ZonedLogo size={22} />
                 <span>Zoned</span>
               </span>
             </Link>
@@ -152,65 +152,71 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <span className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[10px] font-bold bg-zon-lime/25 text-zon-primary border border-zon-primary/20 animate-pulse-slow uppercase tracking-[0.2em]">
+          <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
+            <span className="hidden xl:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[10px] font-bold bg-zon-lime/25 text-zon-primary border border-zon-primary/20 animate-pulse-slow uppercase tracking-[0.2em]">
               {statusLabel}
             </span>
+            <Link
+              href="/"
+              className="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs font-bold text-zon-dark bg-zon-surface-medium hover:bg-zon-dark hover:text-white transition-colors whitespace-nowrap"
+            >
+              Open App
+            </Link>
             <button
               onClick={openLogin}
-              className="active:scale-95 px-5 py-2.5 rounded-full text-[11px] font-extrabold uppercase tracking-widest transition-all duration-300 bg-zon-lime text-zon-primary hover:bg-zon-dark hover:text-zon-lime glow-lime-sm"
+              className="hidden sm:inline-flex active:scale-95 px-5 py-2.5 rounded-full text-[11px] font-extrabold uppercase tracking-widest transition-all duration-300 bg-zon-lime text-zon-primary hover:bg-zon-dark hover:text-zon-lime glow-lime-sm whitespace-nowrap cursor-pointer"
             >
               Upgrade to Pro
             </button>
-            <div className="hidden lg:block">
+            <div className="block">
               <UserHeader showBackToLanding={false} />
             </div>
           </div>
         </div>
       </nav>
 
-      <main className="pt-20">
-        <section className="hero-gradient min-h-screen flex flex-col items-center justify-center text-center px-6 pt-24 pb-16 relative overflow-hidden">
-          <div className="soft-orb -top-40 -left-40"></div>
-          <div className="soft-orb top-2/3 -right-40 opacity-60"></div>
+      <div className="pt-16 sm:pt-20 w-full">
+        <section className="hero-gradient min-h-[calc(100svh-4rem)] flex flex-col items-center justify-center text-center px-4 sm:px-6 pt-12 sm:pt-24 pb-14 sm:pb-16 relative overflow-hidden w-full">
+          <div className="soft-orb -top-40 -left-40 pointer-events-none"></div>
+          <div className="soft-orb top-2/3 -right-40 opacity-60 pointer-events-none"></div>
 
-          <div className="max-w-[850px] mx-auto z-10">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zon-lime/10 text-zon-primary text-xs font-bold tracking-widest uppercase mb-6 border border-zon-lime/20">
+          <div className="w-full max-w-[850px] mx-auto z-10 min-w-0">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zon-lime/10 text-zon-primary text-[11px] sm:text-xs font-bold tracking-widest uppercase mb-5 sm:mb-6 border border-zon-lime/20">
               Precision Workspace V1.0
             </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-zon-dark tracking-tighter leading-[1.05] mb-6">
+            <h1 className="text-[27px] min-[385px]:text-[32px] sm:text-5xl md:text-6xl font-extrabold text-zon-dark tracking-tighter leading-[1.1] mb-5 sm:mb-6">
               Time Management
               <br />
               <span className="text-zon-primary italic">Refined</span> by Design.
             </h1>
 
-            <p className="text-base sm:text-lg text-zon-on-variant/80 max-w-[640px] mx-auto mb-10 leading-relaxed">
+            <p className="text-[15px] sm:text-lg text-zon-on-variant/80 max-w-[640px] mx-auto mb-8 sm:mb-10 leading-relaxed px-1">
               The premium focus environment for high-performance professionals. Reduce cognitive load, enter the flow state, and reclaim your hours.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
+            <div className="flex flex-col sm:flex-row gap-3.5 sm:gap-4 justify-center items-stretch sm:items-center mb-12 sm:mb-16 w-full max-w-md sm:max-w-none mx-auto">
               <button
                 onClick={openLogin}
-                className="w-full sm:w-auto px-8 py-4 bg-zon-lime text-zon-primary rounded-full font-bold text-sm tracking-wide shadow-lg shadow-zon-lime/20 hover:scale-105 active:scale-95 hover:bg-zon-dark hover:text-white transition-all duration-300"
+                className="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-zon-lime text-zon-primary rounded-full font-bold text-sm tracking-wide shadow-lg shadow-zon-lime/20 hover:scale-105 active:scale-95 hover:bg-zon-dark hover:text-white transition-all duration-300"
               >
                 Start Free Trial
               </button>
               <button
                 onClick={openLogin}
-                className="w-full sm:w-auto px-8 py-4 bg-transparent border-2 border-zon-dark text-zon-dark rounded-full font-bold text-sm tracking-wide hover:bg-zon-dark hover:text-white active:scale-95 transition-all duration-300"
+                className="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-transparent border-2 border-zon-dark text-zon-dark rounded-full font-bold text-sm tracking-wide hover:bg-zon-dark hover:text-white active:scale-95 transition-all duration-300"
               >
                 Upgrade to Pro
               </button>
             </div>
           </div>
 
-          <div className="w-full max-w-[1200px] px-4 md:px-0 mt-8 relative group z-10">
-            <div className="absolute -inset-4 bg-zon-lime/10 blur-[80px] rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-1000"></div>
+          <div className="w-full max-w-[1200px] mt-4 sm:mt-8 relative group z-10 min-w-0">
+            <div className="absolute -inset-4 bg-zon-lime/10 blur-[80px] rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none"></div>
 
-            <div className="relative bg-[#121212] rounded-[32px] p-4 md:p-8 shadow-[0_40px_60px_-15px_rgba(0,0,0,0.3)] border border-white/5 overflow-hidden">
-              <div className="grid grid-cols-12 gap-6 items-stretch">
-                <div className="col-span-12 lg:col-span-4 bg-white/5 backdrop-blur-xl rounded-2xl p-6 text-left border border-white/10 flex flex-col justify-between relative overflow-hidden">
+            <div className="relative bg-[#121212] rounded-[24px] sm:rounded-[32px] p-3.5 sm:p-5 md:p-8 shadow-[0_40px_60px_-15px_rgba(0,0,0,0.3)] border border-white/5 overflow-hidden">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+                <div className="lg:col-span-4 bg-white/5 backdrop-blur-xl rounded-2xl p-5 sm:p-6 text-left border border-white/10 flex flex-col justify-between relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-zon-lime/5 rounded-full blur-2xl pointer-events-none"></div>
 
                   <div className="flex justify-between items-start mb-8 relative z-10">
@@ -257,7 +263,7 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                <div className="col-span-12 lg:col-span-8 overflow-hidden rounded-2xl bg-black relative min-h-[380px] flex flex-col justify-end">
+                <div className="lg:col-span-8 overflow-hidden rounded-2xl bg-black relative min-h-[280px] sm:min-h-[380px] flex flex-col justify-end">
                   <img
                     src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZlmnCO4Pj4qTzpd31nkXCN2mCROPnvmVEUao-vkMPuBn5FWN6C_uMYQepx1tbsP7JrZWJ5o5a23ELVv6Eu3KmYQgJ1L8QeHGoNvQxZhi4bsK5p8DdI11-Va-xsVGxK1zwg723GrRQiEhdswFsef_741tLNo_LLG11_xx8Y-Ni60SLSBhEfmGVjk4eUv5bg4Mm8s0kjX1dFEv2YZW022ptQyU8VDWYXfKm7ZA3n-6U6lfbnKf-MNxQAgu1mwvx7YCcUirKqNdfng3T"
                     alt="Zoned real-time analytics performance dashboard"
@@ -267,8 +273,8 @@ export default function LandingPage() {
 
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
 
-                  <div className="relative p-6 sm:p-8 text-left z-10">
-                    <span className="text-zon-lime text-[10px] font-bold mb-2.5 tracking-[0.25em] uppercase flex items-center gap-1.5">
+                  <div className="relative p-5 sm:p-8 text-left z-10">
+                    <span className="text-zon-lime text-[10px] font-bold mb-2 tracking-[0.22em] uppercase flex items-center gap-1.5">
                       Interactive Live Interface Demo
                     </span>
                     <h3 className="text-white text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tighter max-w-[500px]">
@@ -281,10 +287,10 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="simplicity" className="py-24 bg-zon-surface-low overflow-hidden">
-          <div className="max-w-[1440px] mx-auto px-6 md:px-10">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              <div className="space-y-12">
+        <section id="simplicity" className="py-16 sm:py-24 bg-zon-surface-low overflow-hidden">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+              <div className="space-y-10 sm:space-y-12">
                 <div>
                   <span className="inline-block px-3 py-1 bg-zon-lime/10 text-zon-primary rounded-full text-xs font-bold uppercase tracking-widest mb-4 border border-zon-lime/20">
                     Workflow
@@ -296,7 +302,7 @@ export default function LandingPage() {
                   </h2>
                 </div>
 
-                <div className="space-y-6">
+                <div className="space-y-4 sm:space-y-6">
                   {processSteps.map((step, index) => {
                     const isActive = activeStep === index + 1;
                     return (
@@ -304,9 +310,9 @@ export default function LandingPage() {
                         key={step.id}
                         type="button"
                         onClick={() => setActiveStep(index + 1)}
-                        className={`w-full text-left flex gap-6 p-6 rounded-2xl transition-all duration-300 ${
+                        className={`w-full text-left flex gap-4 sm:gap-6 p-5 sm:p-6 rounded-2xl transition-all duration-300 ${
                           isActive
-                            ? "bg-white border-l-4 border-zon-lime shadow-xl shadow-zon-dark/[0.02] translate-x-1"
+                            ? "bg-white border-l-4 border-zon-lime shadow-xl shadow-zon-dark/[0.02] sm:translate-x-1"
                             : "border-l-4 border-transparent hover:bg-white/40"
                         }`}
                       >
@@ -331,15 +337,15 @@ export default function LandingPage() {
               </div>
 
               <div className="relative group">
-                <div className="absolute -inset-8 bg-zon-lime/5 blur-[80px] rounded-full opacity-50"></div>
-                <div className="relative rounded-[32px] overflow-hidden shadow-2xl border border-zon-dark/5 aspect-[4/3]">
+                <div className="absolute -inset-8 bg-zon-lime/5 blur-[80px] rounded-full opacity-50 pointer-events-none"></div>
+                <div className="relative rounded-[24px] sm:rounded-[32px] overflow-hidden shadow-2xl border border-zon-dark/5 aspect-[4/3]">
                   <img
                     src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9dhUnTC06udu9lJOaf0k1MjvUuMl0rXA_IJrbgN4D7dLfq3-NAzf81pLZDtGs2P-w_5DEzaPYDGbQnTB8Zwwh5WuWBkOJ6EEgQCo9E-ICBbfEL6NJBTiF4ekD679J_0PghKvCtEppVuYWQ3EbZvNZJUaKSERaJnEEzsO2uy6rZ0cR1VDp43s9qUe0lBYAtD9jk-K1OlLlA05THxXThwwUcVxmsc-6HcQT5W_L6e5MKCCqWYkxhEoguRUt3q5JVECPUB6XWBihbMPH"
                     alt="Zoned modern elegant home office layout supporting flow"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
                   />
-                  <div className="absolute bottom-6 left-6 right-6 p-4 rounded-xl bg-zon-dark/80 backdrop-blur border border-white/10 text-white flex justify-between items-center h-16">
+                  <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 p-3.5 sm:p-4 rounded-xl bg-zon-dark/80 backdrop-blur border border-white/10 text-white flex justify-between items-center h-15 sm:h-16">
                     <div className="flex items-center gap-3">
                       <span className="flex items-center justify-center h-8 w-8 rounded-lg bg-zon-lime text-zon-primary text-xs font-black">
                         {processSteps[activeStep - 1]?.id}
@@ -360,8 +366,8 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="testimonials" className="py-24 px-6 max-w-[1440px] mx-auto overflow-hidden">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-center mb-16 tracking-tighter text-zon-dark">
+        <section id="testimonials" className="py-16 sm:py-24 px-4 sm:px-6 max-w-[1440px] mx-auto overflow-hidden">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-center mb-12 sm:mb-16 tracking-tighter text-zon-dark">
             Loved by Creators.
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -370,7 +376,7 @@ export default function LandingPage() {
               return (
                 <div
                   key={item.name}
-                  className={`p-8 sm:p-10 rounded-3xl transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between ${
+                  className={`p-7 sm:p-10 rounded-3xl transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between ${
                     isDark
                       ? "bg-zon-charcoal text-white shadow-2xl border border-white/5 shadow-zon-lime/5"
                       : "bg-white text-zon-dark border border-zon-dark/5 shadow-lg shadow-zon-dark/[0.01]"
@@ -398,11 +404,11 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="pricing" className="py-24 px-6 bg-zon-charcoal text-white relative overflow-hidden">
+        <section id="pricing" className="py-16 sm:py-24 px-4 sm:px-6 bg-zon-charcoal text-white relative overflow-hidden">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-zon-lime/[0.03] rounded-full blur-[120px] pointer-events-none"></div>
 
           <div className="max-w-[1440px] mx-auto relative z-10">
-            <div className="text-center mb-12">
+            <div className="text-center mb-10 sm:mb-12">
               <span className="inline-block px-3 py-1 bg-white/10 text-zon-lime rounded-full text-xs font-bold uppercase tracking-widest mb-4 border border-white/5">
                 Transparent Tiering
               </span>
@@ -413,14 +419,15 @@ export default function LandingPage() {
                 Simple pricing for high-performance individuals.
               </p>
 
-              <div className="flex items-center justify-center gap-3 mt-8">
-                <span className={`text-xs font-bold transition-all ${billingCycle === "monthly" ? "text-zon-lime" : "text-white/50"}`}>
-                  Billed Monthly
+              <div className="inline-flex items-center justify-center gap-2.5 sm:gap-3 mt-8 px-3.5 py-2 rounded-full bg-white/[0.04] border border-white/10 max-w-full">
+                <span className={`text-xs font-bold whitespace-nowrap transition-all ${billingCycle === "monthly" ? "text-zon-lime" : "text-white/55"}`}>
+                  Monthly
                 </span>
                 <button
                   type="button"
+                  aria-label="Toggle annual billing"
                   onClick={() => setBillingCycle(billingCycle === "monthly" ? "annually" : "monthly")}
-                  className="w-12 h-6.5 rounded-full bg-white/10 p-1 transition-all duration-300 relative border border-white/10 flex items-center"
+                  className="w-12 h-6.5 rounded-full bg-white/10 p-1 transition-all duration-300 relative border border-white/10 flex items-center shrink-0 cursor-pointer"
                 >
                   <div
                     className={`w-4.5 h-4.5 rounded-full bg-zon-lime transition-all duration-300 ${
@@ -428,30 +435,30 @@ export default function LandingPage() {
                     }`}
                   />
                 </button>
-                <span className={`text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  billingCycle === "annually" ? "text-zon-lime" : "text-white/50"
+                <span className={`text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                  billingCycle === "annually" ? "text-zon-lime" : "text-white/55"
                 }`}>
-                  <span>Billed Annually</span>
-                  <span className="text-[9px] bg-zon-lime/20 text-zon-lime px-1.5 py-0.5 rounded-full font-black uppercase">
+                  <span>Annually</span>
+                  <span className="text-[9px] bg-zon-lime/20 text-zon-lime px-2 py-0.5 rounded-full font-black uppercase whitespace-nowrap">
                     Save 20%
                   </span>
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-[900px] mx-auto items-stretch mt-12">
-              <div className="bg-white/5 backdrop-blur-md p-8 sm:p-10 rounded-3xl border border-white/10 flex flex-col justify-between hover:border-white/20 transition-all duration-300">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-[900px] mx-auto items-stretch mt-10 sm:mt-12">
+              <div className="bg-white/5 backdrop-blur-md p-7 sm:p-10 rounded-3xl border border-white/10 flex flex-col justify-between hover:border-white/20 transition-all duration-300">
                 <div>
                   <h3 className="text-xl sm:text-2xl font-black mb-2 text-white/90">Free Trial</h3>
                   <div className="text-4xl sm:text-5xl font-black mb-8 text-white flex items-baseline">
                     INR 0
-                    <span className="text-xs sm:text-sm font-semibold opacity-40 ml-2">/ 14 days</span>
+                    <span className="text-xs sm:text-sm font-semibold opacity-50 ml-2">/ 14 days</span>
                   </div>
                   <ul className="space-y-4.5 mb-10 text-sm text-white/80">
                     <li>Core focus timer</li>
                     <li>Basic task management</li>
                     <li>Standard soundscapes</li>
-                    <li className="line-through opacity-35">Advanced analytics</li>
+                    <li className="line-through opacity-55">Advanced analytics</li>
                   </ul>
                 </div>
                 <button
@@ -462,8 +469,8 @@ export default function LandingPage() {
                 </button>
               </div>
 
-              <div className="bg-zon-lime p-8 sm:p-10 rounded-3xl text-zon-dark shadow-[0_0_80px_rgba(201,255,59,0.15)] relative flex flex-col justify-between overflow-hidden border-2 border-zon-primary/20">
-                <div className="absolute top-0 right-0 bg-zon-charcoal text-white px-5 py-2.5 rounded-bl-[18px] text-[10px] font-bold uppercase tracking-widest">
+              <div className="bg-zon-lime px-7 pt-12 pb-8 sm:p-10 rounded-3xl text-zon-dark shadow-[0_0_80px_rgba(201,255,59,0.15)] relative flex flex-col justify-between overflow-hidden border-2 border-zon-primary/20">
+                <div className="absolute top-0 right-0 bg-zon-charcoal text-white px-4 sm:px-5 py-2 sm:py-2.5 rounded-bl-[18px] text-[10px] font-bold uppercase tracking-widest">
                   Recommended
                 </div>
 
@@ -492,8 +499,8 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="faq" className="py-24 px-6 max-w-[800px] mx-auto select-none">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-center mb-16 tracking-tighter text-zon-dark">
+        <section id="faq" className="py-16 sm:py-24 px-4 sm:px-6 max-w-[800px] mx-auto select-none">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-center mb-12 sm:mb-16 tracking-tighter text-zon-dark">
             Questions?
           </h2>
 
@@ -505,11 +512,11 @@ export default function LandingPage() {
                   <button
                     type="button"
                     onClick={() => toggleFaq(faq.id)}
-                    className="w-full flex justify-between items-center text-left py-4 text-base sm:text-lg font-bold text-zon-dark hover:text-zon-primary transition-colors"
+                    className="w-full flex justify-between items-center text-left py-4 gap-3 text-base sm:text-lg font-bold text-zon-dark hover:text-zon-primary transition-colors"
                   >
                     <span>{faq.question}</span>
                     <span
-                      className={`w-8 h-8 rounded-full bg-zon-surface-low text-zon-dark flex items-center justify-center transition-all duration-300 ${
+                      className={`w-8 h-8 shrink-0 rounded-full bg-zon-surface-low text-zon-dark flex items-center justify-center transition-all duration-300 ${
                         isOpen ? "rotate-45 bg-zon-lime text-zon-primary" : ""
                       }`}
                     >
@@ -518,7 +525,7 @@ export default function LandingPage() {
                   </button>
                   <div
                     className={`overflow-hidden transition-all duration-300 ${
-                      isOpen ? "max-h-[220px] opacity-100 mt-2 mb-4" : "max-h-0 opacity-0 pointer-events-none"
+                      isOpen ? "max-h-[260px] opacity-100 mt-2 mb-4" : "max-h-0 opacity-0 pointer-events-none"
                     }`}
                   >
                     <div className="p-4 bg-zon-surface-low rounded-2xl border border-zon-dark/5">
@@ -532,7 +539,7 @@ export default function LandingPage() {
             })}
           </div>
         </section>
-      </main>
+      </div>
 
       <footer className="bg-white border-t border-zon-dark/5 w-full py-16">
         <div className="max-w-[1440px] mx-auto px-6 md:px-10">
