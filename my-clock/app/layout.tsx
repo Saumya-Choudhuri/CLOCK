@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { JetBrains_Mono, Sora, Space_Grotesk, Syne } from "next/font/google";
 import "./globals.css";
@@ -28,6 +28,12 @@ const sora = Sora({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: "Zoned — Calm Focus, Timetable & Reminders",

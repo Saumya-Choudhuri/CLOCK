@@ -79,12 +79,12 @@ const TOUR_DEFINITIONS: Record<
         body: "Review your focus hours across the last 7 days, 30 days, or all time.",
       },
       {
-        selector: "#ins-chart",
+        selector: "#ins-chart-card",
         title: "Focus trend",
         body: "Each bar represents focused minutes recorded from your sessions. The highlighted bar is the current period.",
       },
       {
-        selector: "#ins-breakdown",
+        selector: "#ins-breakdown-section",
         title: "Where time went",
         body: "Tasks ranked by focused time, with one-click PDF or Word report export whenever you need a summary.",
       },
@@ -107,12 +107,17 @@ export function WelcomeSheet({
 }: WelcomeSheetProps) {
   useEffect(() => {
     if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onSkip();
       if (e.key === "Enter") onContinueWithTour();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [isOpen, onContinueWithTour, onSkip]);
 
   if (!isOpen) return null;
@@ -127,7 +132,7 @@ export function WelcomeSheet({
     >
       <div className="apple-sheet-backdrop absolute inset-0" onClick={onSkip} />
       <div
-        className="apple-sheet-card relative w-full sm:max-w-[420px] rounded-t-[28px] sm:rounded-[28px] px-8 pt-10 pb-8 text-center"
+        className="apple-sheet-card safe-bottom-sheet relative w-full sm:max-w-[420px] max-h-[88dvh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] px-6 sm:px-8 pt-4 sm:pt-10 pb-6 sm:pb-8 text-center"
         style={{
           background: "var(--apple-bg-elevated)",
           boxShadow: "var(--apple-popover-shadow)",
@@ -135,25 +140,31 @@ export function WelcomeSheet({
         }}
       >
         <div
-          className="welcome-stagger mx-auto h-14 w-14 rounded-[15px] flex items-center justify-center mb-5 text-white"
+          aria-hidden="true"
+          className="sm:hidden w-9 h-1 rounded-full mx-auto mb-4"
+          style={{ background: "var(--apple-hairline-strong)" }}
+        />
+
+        <div
+          className="welcome-stagger mx-auto h-13 w-13 sm:h-14 sm:w-14 rounded-[15px] flex items-center justify-center mb-4 sm:mb-5 text-white"
           style={{
             background: "linear-gradient(180deg, #1987ff 0%, #0066d6 100%)",
             boxShadow: "0 8px 20px rgba(0, 113, 227, 0.24)",
             animationDelay: "0.08s",
           }}
         >
-          <ZonedLogo size={32} monochrome />
+          <ZonedLogo size={30} monochrome />
         </div>
 
         <h2
           id="welcome-title"
-          className="welcome-stagger text-[28px] font-semibold tracking-[-0.03em] leading-tight"
+          className="welcome-stagger text-[25px] sm:text-[28px] font-semibold tracking-[-0.03em] leading-tight"
           style={{ animationDelay: "0.14s" }}
         >
           Welcome to Zoned
         </h2>
         <p
-          className="welcome-stagger mt-2 text-[15px]"
+          className="welcome-stagger mt-1.5 sm:mt-2 text-[14px] sm:text-[15px]"
           style={{
             color: "var(--apple-ink-secondary)",
             animationDelay: "0.20s",
@@ -162,14 +173,14 @@ export function WelcomeSheet({
           Three simple things, all in one calm place.
         </p>
 
-        <div className="mt-8 space-y-6 text-left">
+        <div className="mt-6 sm:mt-8 space-y-5 sm:space-y-6 text-left">
           <div
-            className="welcome-stagger flex gap-4"
+            className="welcome-stagger flex gap-3.5 sm:gap-4"
             style={{ animationDelay: "0.28s" }}
           >
             <svg
               viewBox="0 0 24 24"
-              className="h-7 w-7 shrink-0"
+              className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 mt-0.5"
               fill="none"
               stroke="var(--apple-blue)"
               strokeWidth="1.6"
@@ -181,7 +192,7 @@ export function WelcomeSheet({
             <div>
               <p className="text-[15px] font-semibold">Schedule your day</p>
               <p
-                className="text-[14px] leading-snug"
+                className="text-[13.5px] sm:text-[14px] leading-snug"
                 style={{ color: "var(--apple-ink-secondary)" }}
               >
                 Pick a day and add clean time blocks for your tasks.
@@ -190,12 +201,12 @@ export function WelcomeSheet({
           </div>
 
           <div
-            className="welcome-stagger flex gap-4"
+            className="welcome-stagger flex gap-3.5 sm:gap-4"
             style={{ animationDelay: "0.36s" }}
           >
             <svg
               viewBox="0 0 24 24"
-              className="h-7 w-7 shrink-0"
+              className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 mt-0.5"
               fill="none"
               stroke="var(--apple-blue)"
               strokeWidth="1.6"
@@ -210,7 +221,7 @@ export function WelcomeSheet({
             <div>
               <p className="text-[15px] font-semibold">Get gentle reminders</p>
               <p
-                className="text-[14px] leading-snug"
+                className="text-[13.5px] sm:text-[14px] leading-snug"
                 style={{ color: "var(--apple-ink-secondary)" }}
               >
                 A quiet alert 10 minutes before each task—synced straight to your Google Calendar.
@@ -219,12 +230,12 @@ export function WelcomeSheet({
           </div>
 
           <div
-            className="welcome-stagger flex gap-4"
+            className="welcome-stagger flex gap-3.5 sm:gap-4"
             style={{ animationDelay: "0.44s" }}
           >
             <svg
               viewBox="0 0 24 24"
-              className="h-7 w-7 shrink-0"
+              className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 mt-0.5"
               fill="none"
               stroke="var(--apple-blue)"
               strokeWidth="1.6"
@@ -237,7 +248,7 @@ export function WelcomeSheet({
             <div>
               <p className="text-[15px] font-semibold">Focus without noise</p>
               <p
-                className="text-[14px] leading-snug"
+                className="text-[13.5px] sm:text-[14px] leading-snug"
                 style={{ color: "var(--apple-ink-secondary)" }}
               >
                 A calm clock and timer, with Zen mode whenever you need deep focus.
@@ -249,7 +260,7 @@ export function WelcomeSheet({
         <button
           type="button"
           onClick={onContinueWithTour}
-          className="welcome-stagger press mt-9 w-full py-3 rounded-[12px] text-[16px] font-semibold text-white cursor-pointer"
+          className="welcome-stagger press mt-7 sm:mt-9 w-full py-3 rounded-[12px] text-[16px] font-semibold text-white cursor-pointer"
           style={{
             background: "var(--apple-blue)",
             animationDelay: "0.52s",
@@ -260,7 +271,7 @@ export function WelcomeSheet({
         <button
           type="button"
           onClick={onSkip}
-          className="welcome-stagger mt-3 text-[14px] cursor-pointer hover:opacity-70 transition-opacity"
+          className="welcome-stagger mt-3 py-1 text-[14px] cursor-pointer hover:opacity-70 transition-opacity"
           style={{
             color: "var(--apple-blue)",
             animationDelay: "0.56s",
@@ -308,32 +319,35 @@ export function SectionTour({ activeTab, onClose }: SectionTourProps) {
     const ch = cardEl?.offsetHeight || 176;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
+    const bottomSafe = vw < 640 ? 74 : 16;
 
     if (!target) {
       setSpotRect((prev) => ({ ...prev, visible: false }));
       setCardPos({
         left: Math.max(12, vw / 2 - cw / 2),
-        top: Math.max(76, vh / 2 - ch / 2),
+        top: Math.max(68, (vh - bottomSafe) / 2 - ch / 2),
       });
       return;
     }
 
     const r = target.getBoundingClientRect();
     const pad = 8;
+    const spotLeft = Math.max(6, r.left - pad);
+    const spotRight = Math.min(vw - 6, r.right + pad);
     setSpotRect({
-      left: r.left - pad,
+      left: spotLeft,
       top: r.top - pad,
-      width: r.width + pad * 2,
+      width: Math.max(0, spotRight - spotLeft),
       height: r.height + pad * 2,
       visible: r.width > 0 && r.height > 0,
     });
 
-    let top = r.bottom + pad + 14;
-    if (top + ch > vh - 12) {
-      top = r.top - pad - 14 - ch;
+    let top = r.bottom + pad + 12;
+    if (top + ch > vh - bottomSafe) {
+      top = r.top - pad - 12 - ch;
     }
-    if (top < 12) {
-      top = Math.max(12, vh - ch - 16);
+    if (top < 60) {
+      top = Math.max(60, vh - ch - bottomSafe);
     }
 
     let left = r.left + r.width / 2 - cw / 2;
