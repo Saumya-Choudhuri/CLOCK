@@ -565,7 +565,7 @@ export default function LandingPage() {
             <div>
               <h5 className="text-xs font-bold text-zon-dark uppercase tracking-widest mb-4">Legal</h5>
               <ul className="space-y-3 text-xs sm:text-sm text-zon-on-variant/80">
-                <li><a href="#faq" className="hover:text-zon-primary transition-colors duration-200">Privacy Policy</a></li>
+                <li><a href="/privacy-policy" className="hover:text-zon-primary transition-colors duration-200">Privacy Policy</a></li>
                 <li><a href="#faq" className="hover:text-zon-primary transition-colors duration-200">Terms of Service</a></li>
               </ul>
             </div>
