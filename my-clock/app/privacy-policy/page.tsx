@@ -29,14 +29,14 @@ const sections = [
       <>
         <strong>Google Calendar data.</strong> If you choose to connect Google
         Calendar, Zoneds requests the{" "}
-        <code>https://www.googleapis.com/auth/calendar.events</code> permission.
-        This permission is broad enough to view and edit calendar events. The
-        current app uses it to create scheduled focus events in your primary
-        calendar and to attempt to delete an event linked to a task when you
-        remove or unsync that task. Zoneds does not currently list or read your
-        existing calendar events. Event details you choose to sync, such as a
-        task name, date, time, duration, and reminder setting, are sent directly
-        from your browser to Google Calendar.
+        <code>https://www.googleapis.com/auth/calendar.events.owned</code>{" "}
+        permission. This permission allows access to events on calendars you
+        own. The current app uses it to create scheduled focus events in your
+        primary calendar and to attempt to delete an event linked to a task when
+        you remove or unsync that task. Zoneds does not currently list or read
+        your existing calendar events. Event details you choose to sync, such as
+        a task name, date, time, duration, and reminder setting, are sent
+        directly from your browser to Google Calendar.
       </>,
       <>
         <strong>Payment information.</strong> If you purchase a paid plan,

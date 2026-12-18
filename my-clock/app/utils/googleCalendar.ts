@@ -1,5 +1,5 @@
 export const GOOGLE_CALENDAR_EVENTS_SCOPE =
-  "https://www.googleapis.com/auth/calendar.events";
+  "https://www.googleapis.com/auth/calendar.events.owned";
 
 const GCAL_PRIMARY_EVENTS_ENDPOINT =
   "https://www.googleapis.com/calendar/v3/calendars/primary/events";
